@@ -1,0 +1,190 @@
+/* Windows that sit above the page: cart, search, offer, area picker, and the short toast messages. */
+const Overlay = (() => {
+  let current = null;
+  let returnFocusTo = null;
+
+  function open(element) {
+    if (current) hide(current);
+    else returnFocusTo = document.activeElement;
+    current = element;
+    element.inert = false;
+    element.classList.add('open');
+    $('#shade').hidden = false;
+    $('#toast').classList.remove('on');
+    document.body.classList.add('lock');
+    requestAnimationFrame(() =>
+      ($('[autofocus]', element) || $('button,a,input', element))?.focus({ preventScroll: true }),
+    );
+  }
+
+  function hide(element) {
+    element.classList.remove('open');
+    element.inert = true;
+  }
+
+  function close({ restoreFocus = true } = {}) {
+    if (!current) return;
+    hide(current);
+    current = null;
+    $('#shade').hidden = true;
+    document.body.classList.remove('lock');
+    if (restoreFocus) returnFocusTo?.focus?.({ preventScroll: true });
+    setTimeout(() => !current && LocationBar.flush(), 450);
+  }
+
+  function openModal(name, label, html) {
+    const modal = $('#modal');
+    modal.className = name;
+    modal.setAttribute('aria-label', label);
+    modal.innerHTML = closeButton() + html;
+    modal.scrollTop = 0;
+    open(modal);
+  }
+
+  /* Escape closes, and Tab stays inside the open window */
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') close();
+    if (event.key !== 'Tab' || !current) return;
+    const items = $$('button:not(:disabled),a[href],input,select', current).filter((item) => item.offsetParent);
+    const [first, last] = [items[0], items.at(-1)];
+    const edge = event.shiftKey ? first : last;
+    if (document.activeElement === edge) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+
+  return { open, close, openModal, isOpen: () => Boolean(current) };
+})();
+
+let toastTimer;
+function toast(text) {
+  const element = $('#toast');
+  element.textContent = text;
+  element.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => element.classList.remove('on'), 2600);
+}
+
+/* ---------- the offer shown on each page load ---------- */
+function openOffer() {
+  Overlay.openModal(
+    'offer',
+    'FastestCakes offer',
+    `
+    <div class="offer-photo">${picture('p_berry-cake', { alt: 'Chocolate cake crowned with strawberries and blueberries' })}<canvas aria-hidden="true"></canvas></div>
+    <div class="offer-text">
+      <p>FastestCakes</p>
+      <h2>A healthy cake at their door in under ${SETTINGS.cakeMinutes} minutes</h2>
+      <p>From ${formatMoney(SETTINGS.cakeFrom)} with free delivery and free sparklers.</p>
+      <div class="row">
+        <a class="btn alt" href="#cakes" data-do="followLink" autofocus>Choose a cake ${icon('arrow')}</a>
+        <button class="txt" type="button" data-do="closeOverlay">Not today</button>
+      </div>
+    </div>`,
+  );
+  lightSparkler($('.offer-photo'), findProduct('berry-cake'));
+}
+
+/* ---------- search ---------- */
+function openSearch() {
+  const layer = $('#search');
+  const ideas = ['Zobo', 'Ginger', 'Sea moss', 'Cake', 'Salad'];
+  layer.innerHTML = `
+    <form role="search">
+      <label for="searchInput">Search the shop</label>
+      <div class="search-box"><input id="searchInput" type="search" autocomplete="off" placeholder="Ginger, sea moss, birthday cake" autofocus>${closeButton()}</div>
+      <div class="chips">${ideas.map((idea) => `<button type="button" class="chip" data-do="searchFor" data-arg="${idea}">${idea}</button>`).join('')}</div>
+    </form>
+    <div class="found" id="found"></div>`;
+  $('#searchInput').oninput = showSearchResults;
+  $('form', layer).onsubmit = (event) => {
+    event.preventDefault();
+    $('#found a')?.click();
+  };
+  showSearchResults();
+  Overlay.open(layer);
+}
+
+function showSearchResults() {
+  const query = $('#searchInput').value.trim();
+  const results = query ? searchProducts(query) : PRODUCTS.filter((product) => product.popular);
+  $('#found').innerHTML = results.length
+    ? results
+        .slice(0, 8)
+        .map(
+          (product) => `
+        <a href="#p-${product.id}" data-do="followLink">${picture(photoOf(product))}<span>${product.name}<b>${formatMoney(product.price)}</b></span></a>`,
+        )
+        .join('')
+    : `<p>No match for “${escapeHTML(query)}”. Try an ingredient, such as ginger or mango.</p>`;
+}
+
+/* ---------- cart ---------- */
+function drawCart() {
+  const count = Cart.count();
+  $('#count').hidden = !count;
+  $('#count').textContent = count;
+  $('#cartButton').setAttribute('aria-label', `Open cart, ${plural(count, 'item')}`);
+
+  const scroll = $('#cart').scrollTop;
+  const heading = `<div class="drawer-head"><h2>Your cart</h2>${closeButton()}</div>`;
+  $('#cart').innerHTML = heading + (count ? filledCart() : emptyCart());
+  $('#cart').scrollTop = scroll;
+  document.dispatchEvent(new CustomEvent('cartchange'));
+}
+
+const emptyCart = () => `
+  <div class="empty">${picture('c_grapefruit')}<p>Nothing here yet.</p>
+  <a class="btn" href="#shop" data-do="followLink">Browse the shop</a></div>`;
+
+function filledCart() {
+  const shots = PRODUCTS.filter(
+    (product) => product.cat === 'shots' && product.stock && !Cart.unitsOf(product.id),
+  ).slice(0, 2);
+  const suggestions = shots.length
+    ? `
+    <div class="more"><h3>Add a shot</h3>${shots
+      .map(
+        (product) => `
+      <button type="button" data-do="addToCart" data-arg="${product.id}">${picture(product.pack)}<span>${product.name}<b>${formatMoney(product.price)}</b></span></button>`,
+      )
+      .join('')}</div>`
+    : '';
+  const delivery = Cart.hasCake()
+    ? 'Delivery is free because there is a cake in your cart.'
+    : state.area
+      ? `Delivery to ${state.area} is ${formatMoney(findArea(state.area).fee)}. Pickup is free.`
+      : 'Delivery is worked out at checkout. Pickup is free.';
+  return `
+    <ul class="lines">${state.cart.map((line) => cartLine(line)).join('')}</ul>${suggestions}
+    <div class="drawer-foot"><p><span>Subtotal</span><b>${formatMoney(Cart.subtotal())}</b></p><small>${delivery}</small>
+    <a class="btn wide" href="#checkout" data-do="followLink">Go to checkout ${icon('arrow')}</a></div>`;
+}
+
+Object.assign(Actions, {
+  closeOverlay: () => Overlay.close(),
+  followLink: () => Overlay.close({ restoreFocus: false }),
+  openSearch,
+  openCart: () => Overlay.open($('#cart')),
+  searchFor(text) {
+    $('#searchInput').value = text;
+    showSearchResults();
+  },
+  addToCart(id, element) {
+    const product = findProduct(id);
+    if (!Cart.add(id))
+      return toast(product.stock ? `Only ${product.stock} ${product.name} left today` : `${product.name} is sold out`);
+    celebrateAdd(product, $('img', element.closest('[data-fly]') || element));
+  },
+  changeQuantity(arg, element) {
+    if (!Cart.change(element.dataset.key, Number(arg))) toast('That is all we have today');
+    drawCart();
+  },
+});
+
+function celebrateAdd(product, image) {
+  drawCart();
+  Motion.fly(image);
+  toast(`${product.name} is in your cart`);
+}

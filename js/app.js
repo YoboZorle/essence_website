@@ -1,0 +1,139 @@
+/* Starts the site: page routing, header, footer, and what happens on load.
+   Each page lives in js/pages and is opened by its #name. */
+const Router = (() => {
+  const app = $('#app');
+  const MOVED = { menu: 'shop' }; // old links that now live elsewhere
+  let sharedPhoto = null; // the photo that grows from a card into the product page
+
+  const page = { name: '', id: '' };
+
+  function read() {
+    const hash = location.hash.slice(1) || 'home';
+    const name = MOVED[hash] || hash;
+    if (name.startsWith('p-') && findProduct(name.slice(2))) return { name: 'product', id: name.slice(2) };
+    return { name: Pages[name] && name !== 'product' ? name : 'home', id: '' };
+  }
+
+  function render() {
+    Object.assign(page, read());
+    const { title, header, html, start } = Pages[page.name];
+    app.innerHTML = html(page.id);
+    app.dataset.page = page.name;
+    document.body.classList.toggle('dark-top', header === 'on-dark');
+    document.body.classList.toggle('solid-top', header === 'solid');
+    const heading = typeof title === 'function' ? title(page.id) : title;
+    document.title = heading ? `${heading} | Green Essence` : 'Green Essence';
+    $$('#nav a').forEach((link) => {
+      if (link.hash === `#${page.name}`) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+    toggleNav(false);
+    $('#top').classList.remove('up');
+    Motion.mount(app);
+    start?.(app, page.id);
+  }
+
+  function go() {
+    const swap = () => {
+      render();
+      scrollTo({ top: 0, behavior: 'instant' });
+      app.focus({ preventScroll: true });
+    };
+    if (Motion.calm || !document.startViewTransition || document.hidden) return swap();
+
+    const from = read().name === 'product' ? sharedPhoto : null;
+    sharedPhoto = null;
+    if (from) from.style.viewTransitionName = 'photo';
+    const transition = document.startViewTransition(() => {
+      swap();
+      if (from) $('.product-photo img').style.viewTransitionName = 'photo';
+    });
+    transition.ready.catch(() => {});
+    transition.finished.finally(() => {
+      const photo = $('.product-photo img');
+      if (photo) photo.style.viewTransitionName = '';
+    });
+  }
+
+  addEventListener('hashchange', go);
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('.card a[href^="#p-"]');
+    if (link) sharedPhoto = $('.photo', link.closest('.card'));
+  });
+
+  return {
+    render,
+    get current() {
+      return page.name;
+    },
+  };
+})();
+
+/* ---------- header ---------- */
+function toggleNav(open = !document.body.classList.contains('nav')) {
+  document.body.classList.toggle('nav', open);
+  $('#navButton').setAttribute('aria-expanded', open);
+}
+
+const drawArea = () => {
+  $('#areaName').textContent = state.area || 'Set location';
+};
+document.addEventListener('areachange', drawArea);
+
+Object.assign(Actions, {
+  toggleNav: () => toggleNav(),
+  closeNav: () => toggleNav(false),
+  skipToContent: (_, link, event) => {
+    event.preventDefault();
+    $('#app').focus();
+  },
+});
+
+/* ---------- arrow keys on tabs and carousels, Escape on the phone menu ---------- */
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') toggleNav(false);
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  const step = event.key === 'ArrowRight' ? 1 : -1;
+  const tab = event.target.closest?.('[role=tab]');
+  if (tab) {
+    const tabs = $$('[role=tab]', tab.parentElement);
+    const next = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
+    next.click();
+    next.focus();
+  } else if (event.target.classList?.contains('rail')) {
+    event.preventDefault();
+    event.target.scrollBy({ left: step * 300, behavior: Motion.behavior });
+  }
+});
+
+/* ---------- footer ---------- */
+$('#foot').innerHTML = `
+  <div class="wrap">
+    <div class="foot-grid">
+      <div><p class="foot-line">Something fresh, whenever you are ready.</p><a class="btn alt" href="#shop">Start an order ${icon('arrow')}</a></div>
+      <nav aria-label="Shop links"><b>Shop</b>${CATEGORIES.map((category) => `<a href="#shop" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a>`).join('')}</nav>
+      <nav aria-label="Company links"><b>Green Essence</b>
+        <a href="#cakes">FastestCakes</a><a href="#story">Our story</a><a href="#founder">Founder</a><a href="#locations">Stores</a><a href="#contact">Contact</a>
+        <a href="${SETTINGS.instagram}" target="_blank" rel="noopener">Instagram</a><a href="#credits">Photo credits</a></nav>
+    </div>
+    <p class="foot-word" aria-hidden="true">green essence</p>
+    <p class="fine">Preview site. Prices, stock, opening hours, delivery fees, recipes and photos are samples until confirmed. Our products are food, not medicine.</p>
+  </div>`;
+
+/* ---------- start ---------- */
+drawCart();
+drawArea();
+Router.render();
+document.documentElement.classList.add('ready');
+DeliveryLocation.start();
+
+/* The offer opens on each page load, except where it would interrupt an order.
+   The delivery location bar waits until the offer is closed. */
+if (['checkout', 'cakes'].includes(Router.current)) {
+  LocationBar.allow();
+} else {
+  setTimeout(() => {
+    if (!Overlay.isOpen()) openOffer();
+    LocationBar.allow();
+  }, 1400);
+}
