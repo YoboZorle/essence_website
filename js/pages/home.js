@@ -1,4 +1,5 @@
-/* Home page: opening scene, functions, squeeze scene, cakes, categories, cleanses, favourites, story, stores. */
+/* Home page, in this order: opening scene, one quiet promise line, shop by need, squeeze scene, cakes, the shelf with
+   every category, most popular, cleanses, reviews, story, stores, questions. Change the order in Pages.home below. */
 const Pages = {};
 let heroIndex = 0;
 
@@ -6,21 +7,23 @@ Pages.home = {
   html: () =>
     [
       heroSection(),
-      ticker(),
-      functionSection(),
+      promiseSection(),
+      needSection(),
       squeezeSection(),
       cakeSection(),
-      categorySection(),
+      shelfSection(),
+      popularSection(),
       cleanseSection(),
-      favouritesSection(),
+      reviewSection(),
       rootsSection(),
       storesSection(),
+      faqSection(),
     ].join(''),
 
   start(root) {
     Motion.scene($('.hero', root));
     fitHeroWords();
-    showFunction('energy', { animate: false });
+    showNeed('energy', { animate: false });
     $$('.rail', root).forEach(Motion.rail);
     lightSparkler($('#homeCake'), findProduct('berry-cake'));
     Motion.pin($('#squeeze'), animateSqueeze);
@@ -58,7 +61,7 @@ function heroSection() {
       <div class="glass" data-par="14" data-depth="18">${picture(juice.glass, { alt: `A glass of ${product.name}`, eager: true })}</div>
       <div class="hero-copy">
         <h1>Fresh juice, wellness shots and healthy cakes, delivered in Lagos and Abuja</h1>
-        <div class="row"><a class="btn" href="#shop">Shop everything ${icon('arrow')}</a><a class="txt" href="#cakes">Send a cake</a></div>
+        <div class="row"><a class="btn" href="#shop">Shop All ${icon('arrow')}</a><a class="txt" href="#cakes">Send a cake</a></div>
       </div>
       <div class="hero-pick">
         <div class="swatches" role="group" aria-label="Choose a juice">${choices}</div>
@@ -189,41 +192,46 @@ function fitHeroWords() {
 addEventListener('resize', fitHeroWords);
 document.fonts?.ready.then(fitHeroWords);
 
-function ticker() {
-  const fruit = ['c_lime', 'c_beet', 'c_cucumber-slice', 'c_mint', 'c_mango', 'c_pineapple', 'c_apple', 'c_berry-cake'];
-  const items = CATEGORIES.map(
-    (category, i) => `<span>${category.name}</span>${picture(fruit[i], { eager: true })}`,
-  ).join('');
-  return `<div class="ticker" aria-hidden="true"><div>${items}${items}</div></div>`;
-}
+/* ---------- deliveries and the fresh promise ---------- */
+const promiseSection = () => `
+  <section class="promise"><div class="wrap">${deliveryCounter()}${freshLine()}</div></section>`;
 
-/* ---------- shop by function ---------- */
-const functionSection = () => `
-  <section class="band function-band">
+/* ---------- shop by need: up to four products, then a card that leads to the rest ---------- */
+const needSection = () => `
+  <section class="band needs">
     <div class="wrap">
-      ${sectionHead('Shop by what you need', 'Pick a function and see what we make for it.')}
-      ${tabList('Functions', FUNCTIONS, { action: 'showFunction', selected: 'energy', panel: 'functionPanel' })}
-      <div id="functionPanel" role="tabpanel"></div>
+      ${sectionHead('Shop by what you need', 'Pick one and see what we make for it.')}
+      ${tabList('What you need', FUNCTIONS, { action: 'showNeed', selected: 'energy', panel: 'needPanel' })}
+      <div id="needPanel" class="need-grid" role="tabpanel"></div>
     </div>
   </section>`;
 
-function showFunction(id, { animate = true } = {}) {
-  const item = findFunction(id);
-  const panel = $('#functionPanel');
+const needCard = (product) => `
+  <article class="need" data-fly>
+    <a href="#p-${product.id}" aria-label="${product.name}">${stockTag(product)}${picture(product.pack)}</a>
+    <div><h3><a href="#p-${product.id}">${product.name}</a></h3><b>${formatMoney(product.price)}</b></div>
+    ${quickBuy(product)}
+  </article>`;
+
+function showNeed(id, { animate = true } = {}) {
+  const need = findFunction(id);
   const products = PRODUCTS.filter((product) => product.goodFor.includes(id) && !product.cake);
-  selectTab('functionPanel', id, animate);
-  const lead = `
-    <a class="lead-photo" href="#shop" data-do="shopByFunction" data-arg="${id}">${picture(item.photo)}
-      <span><b>${item.name}</b>${item.line}<i>All ${products.length} products ${icon('arrow')}</i></span></a>`;
-  panel.innerHTML = carousel(lead + products.map(productCard).join(''), `${item.name} products`);
-  Motion.rail($('.rail', panel));
-  if (animate) Motion.enter($$('.rail > *', panel).slice(0, 6), 'translateX(70px) rotate(3deg)');
+  const shown = [...products].sort((a, b) => Boolean(b.stock) - Boolean(a.stock)).slice(0, 4);
+  const panel = $('#needPanel');
+  // the last card fills whatever is left of the row on desktop, tablet and phone
+  const left = (columns) => columns - (shown.length % columns);
+  selectTab('needPanel', id, animate);
+  panel.innerHTML = `${shown.map(needCard).join('')}
+    <a class="need-all" style="--desktop:${left(5)};--tablet:${left(3)};--phone:${left(2)}" href="#shop" data-do="shopByFunction" data-arg="${id}">
+      <b>${need.name}</b><span>${need.line}</span><i>${products.length > shown.length ? `See all ${products.length}` : 'See them in the shop'} ${icon('arrow')}</i></a>`;
+  if (animate) Motion.enter([...panel.children], 'translateY(40px)');
 }
 
 /* ---------- pinned scene: a glass fills as you scroll ---------- */
 const squeezeSection = () => `
   <section class="squeeze" id="squeeze">
     <div class="stick">
+      <header><h2>100% ORGANIC <i aria-hidden="true">·</i> Cold-pressed</h2><p>We’ve captured nature’s wisdom, so you can enjoy every day.</p></header>
       <p class="big" aria-hidden="true">Squeezed</p>
       <div class="filling">${picture('c_green', { className: 'ghost' })}${picture('c_green', { alt: 'A glass of Green Reset filling up as you scroll', className: 'full' })}</div>
       ${['c_cucumber-slice', 'c_apple', 'c_lime', 'c_cucumbers', 'c_mint', 'c_apple'].map((name, i) => `<span class="ing g${i}" aria-hidden="true">${picture(name)}</span>`).join('')}
@@ -240,7 +248,7 @@ function animateSqueeze(progress, section) {
   const stretch = clamp(progress / 0.86);
   const word = $('.big', section);
   word.style.fontStretch = `${lerp(150, 50, stretch)}%`;
-  word.style.transform = `scaleY(${lerp(0.9, 2.7, stretch).toFixed(3)})`;
+  word.style.transform = `scaleY(${lerp(0.9, 2.2, stretch).toFixed(3)})`;
   $('.full', section).style.clipPath = `inset(${lerp(94, 0, clamp((progress - 0.12) / 0.66)).toFixed(1)}% 0 0 0)`;
   $$('.ing', section).forEach((fruit, i) => {
     const t = clamp((progress - i * 0.1) / 0.32);
@@ -264,17 +272,11 @@ const cakeSection = () => `
     ${driftingFruit('c_mint', { x: 2, y: 74, size: '12vw', scroll: -40 })}
   </section>`;
 
-const categorySection = () => `
-  <section class="band"><div class="wrap">
-    ${sectionHead('Everything on the shelf')}
-    <div class="bento">${CATEGORIES.map(
-      (category, i) => `
-      <a class="tile t${i} rv" style="--n:${i % 4}" href="#shop" data-do="shopByCategory" data-arg="${category.id}" data-tilt>
-        ${picture(category.photo)}
-        <span><b>${category.name}</b>${PRODUCTS.filter((product) => product.cat === category.id).length} to choose from</span>
-      </a>`,
-    ).join('')}
-    </div>
+const shelfSection = () => `
+  <section class="band shelf-band"><div class="wrap">
+    <div class="head-link">${sectionHead('Everything on the shelf', 'Fresh juice, wellness shots, cakes, cleanses and good things for your home and body.')}
+      <a class="btn lime" href="#shop" data-do="shopByCategory" data-arg="all">Shop All Products</a></div>
+    ${categoryShelf()}
   </div></section>`;
 
 const cleanseSection = () => {
@@ -299,15 +301,32 @@ const cleanseSection = () => {
     </div></section>`;
 };
 
-const favouritesSection = () => `
+const popularSection = () => `
   <section class="band"><div class="wrap">
-    ${sectionHead('Good places to start')}
+    ${sectionHead('Most popular products')}
     ${carousel(
       PRODUCTS.filter((product) => product.popular)
         .map(productCard)
         .join(''),
       'Popular products',
     )}
+  </div></section>`;
+
+/* ---------- reviews, from REVIEWS in js/data/settings.js ---------- */
+const reviewCard = ({ text, name, bought, sample }) => {
+  const product = findProduct(bought);
+  return `
+    <figure class="review">
+      ${sample ? '<em class="tag">Sample review</em>' : ''}
+      <blockquote>${text}</blockquote>
+      <figcaption><a href="#p-${product.id}">${picture(photoOf(product))}<span><b>${name}</b>${product.name}</span></a></figcaption>
+    </figure>`;
+};
+
+const reviewSection = () => `
+  <section class="band reviews"><div class="wrap">
+    ${sectionHead(`Loved by over ${SETTINGS.customers.toLocaleString('en-NG')} customers`, `Since ${SETTINGS.since}, within Nigeria and those in diaspora.`)}
+    ${carousel(REVIEWS.map(reviewCard).join(''), 'Reviews')}
   </div></section>`;
 
 /* Three photos that slide at different speeds; also used on Our story */
@@ -344,5 +363,5 @@ const storesSection = () => `
 Object.assign(Actions, {
   showJuice: (index, button) => showJuice(Number(index), button),
   addHeroJuice: (_, button) => Actions.addToCart(HERO_JUICES[heroIndex].id, button),
-  showFunction: (id) => showFunction(id),
+  showNeed: (id) => showNeed(id),
 });

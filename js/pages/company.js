@@ -14,6 +14,7 @@ Pages.story = {
         <li class="rv"><b>2020</b><p>Our third anniversary, marked with the opening of the Green Essence Wellness Centre in Lagos.</p></li>
         <li class="rv"><b>Today</b><p>Juices, wellness shots, salads, sea moss and spices in Lagos and Abuja, and now cakes made for celebrating.</p></li>
       </ol></div></section>
+    <section class="promise"><div class="wrap">${deliveryCounter()}${freshLine()}</div></section>
     <section class="band values"><div class="wrap">${sectionHead('What we hold on to')}
       <div class="value-grid">${VALUES.map(
         ({ photo, title, text }, i) => `
@@ -106,11 +107,12 @@ Pages.contact = {
       <div class="wrap two">
         <div class="contact-text rv"><h1>${risingWords('Talk to us')}</h1><p class="lead">Questions about an order, a big celebration or stocking Green Essence.</p>
           <dl>
-            <div><dt>Instagram</dt><dd><a href="${SETTINGS.instagram}" target="_blank" rel="noopener">@greenessence_hl</a></dd></div>
-            <div><dt>Phone and WhatsApp</dt><dd>Number to be added</dd></div>
-            <div><dt>Email</dt><dd>Address to be added</dd></div>
+            <div><dt>WhatsApp</dt><dd>${outsideLink('txt', SETTINGS.whatsapp && whatsappLink(), 'WhatsApp', SETTINGS.whatsapp ? 'Chat with us' : 'Number to be added')}</dd></div>
+            <div><dt>Phone</dt><dd>${SETTINGS.phone ? `<a href="tel:${SETTINGS.phone}">${SETTINGS.phone}</a>` : 'Number to be added'}</dd></div>
+            <div><dt>Email</dt><dd>${SETTINGS.email ? `<a href="mailto:${SETTINGS.email}">${SETTINGS.email}</a>` : 'Address to be added'}</dd></div>
             <div><dt>Hours</dt><dd>Every day, ${formatHour(STORES[0].open)} to ${formatHour(STORES[0].close)}</dd></div>
-          </dl></div>
+          </dl>
+          ${socialLinks()}</div>
         <form id="contactForm" class="panel rv" novalidate>
           <div><label for="contactName">Your name</label><input id="contactName" data-remember="contactName" autocomplete="name"></div>
           <div><label for="contactReply">Email or phone</label><input id="contactReply" data-remember="contactReply" autocomplete="email"></div>
@@ -140,7 +142,7 @@ Pages.credits = {
       <h1>Photo credits</h1>
       <p class="lead">These photos stand in until Green Essence has its own. Each is used under the <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">Creative Commons Attribution 2.0 licence</a>. We cropped them, and cut some out from their backgrounds.</p>
       <ul>${PHOTO_CREDITS.map((photo) => `<li>${picture(PICTURE_SIZES[`p_${photo.used}`] ? `p_${photo.used}` : PICTURE_SIZES[`f_${photo.used}`] ? `f_${photo.used}` : `c_${photo.used}`)}<a href="${photo.link}" target="_blank" rel="noopener">${escapeHTML(photo.by)}</a></li>`).join('')}</ul>
-      <p>Pictures of Green Essence packs and the kiosk were drawn for this website.</p>
+      <p>Pictures of packs, Healthy Stores items and the kiosk were drawn for this website. Town names come from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 licence</a>.</p>
     </section>`,
 };
 

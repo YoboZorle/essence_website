@@ -3,7 +3,16 @@ const SETTINGS = {
   name: 'Green Essence Healthy Lifestyle',
   currency: '₦',
   timezone: 'Africa/Lagos',
-  instagram: 'https://www.instagram.com/greenessence_hl/',
+  since: 2017,
+  deliveries: 100000,
+  customers: 6700,
+  /* Fill these in and every button, footer and page updates. whatsapp: digits only, such as 2348030000000 */
+  phone: '',
+  whatsapp: '',
+  email: '',
+  passwordLength: 8,
+  /* Preview only: minutes after ordering when each tracking step lights up. The real shop sets steps from the dashboard. */
+  previewTrackingMinutes: [0, 1, 2, 4],
   cakeMinutes: 50,
   cakeFrom: 23500,
   packSize: 6,
@@ -22,7 +31,11 @@ const CATEGORIES = [
   { id: 'spices', name: 'Cooking spices', photo: 'p_suya-spice', tone: 'mint' },
   { id: 'cleanses', name: 'Cleanses', photo: 'p_cleanse-1', tone: 'lime' },
   { id: 'cakes', name: 'Cakes and gifts', photo: 'p_berry-cake', tone: 'pale' },
+  { id: 'stores', name: 'Healthy Stores', photo: 'f_stores', tone: 'mint' }, // things for the home and body
 ];
+
+/* The shop opens on Hot Picks. It leads the category tabs and the Shop menu. */
+const SHOP_TABS = [{ id: 'all', name: 'Hot Picks', photo: 'f_smoothies' }, ...CATEGORIES];
 
 const FUNCTIONS = [
   {
@@ -117,5 +130,48 @@ const OCCASIONS = [
     picks: ['wellness-box', 'cocoa-cake', 'berry-cake'],
     message: 'Thank you for everything',
     line: 'Generous without being too much.',
+  },
+];
+
+/* Leave link empty until the page exists. It then shows as "to be added". */
+const SOCIALS = [
+  { id: 'instagram', name: 'Instagram', link: 'https://www.instagram.com/greenessence_hl/' },
+  { id: 'facebook', name: 'Facebook', link: '' },
+  { id: 'tiktok', name: 'TikTok', link: '' },
+  { id: 'x', name: 'X', link: '' },
+];
+
+/* DEMO REVIEWS. Each one shows a "Sample review" label on the site.
+   To use a real review, replace the words and the name, and change sample to false. */
+const REVIEWS = [
+  {
+    text: 'The Green Reset is my Monday now. It tastes like somebody actually washed and cut the cucumber this morning.',
+    name: 'Customer in Lekki',
+    bought: 'green-reset',
+    sample: true,
+  },
+  {
+    text: 'I ordered a cake for my sister from outside Nigeria and she sent me the sparkler video before I finished my lunch.',
+    name: 'Customer in London',
+    bought: 'berry-cake',
+    sample: true,
+  },
+  {
+    text: 'Zobo the way we had it at home, without all the sugar. My children finished the pack of six.',
+    name: 'Customer in Wuse',
+    bought: 'zobo-glow',
+    sample: true,
+  },
+  {
+    text: 'The three-day cleanse came labelled and in order, so I never had to think about what to drink next.',
+    name: 'Customer in Yaba',
+    bought: 'cleanse-3',
+    sample: true,
+  },
+  {
+    text: 'The office asked for the cupcake box again. That has never happened with anything I bring to work.',
+    name: 'Customer in Maitama',
+    bought: 'cupcake-box',
+    sample: true,
   },
 ];

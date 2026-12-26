@@ -11,7 +11,7 @@ Pages.product = {
       <section class="product tone-${category.tone}" data-fly>
         <div class="product-media">
           <div class="product-photo">${picture(photoOf(product), { alt: product.name, eager: true })}</div>
-          <div class="product-pack" data-tilt data-par="-6">${picture(product.pack, { alt: `${product.name} pack`, eager: true })}</div>
+          ${product.packOnly ? '' : `<div class="product-pack" data-tilt data-par="-6">${picture(product.pack, { alt: 'The pack', eager: true })}</div>`}
         </div>
         <div class="product-text">
           <nav class="crumb" aria-label="Breadcrumb"><a href="#shop" data-do="shopByCategory" data-arg="all">Shop</a> / <a href="#shop" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a></nav>
@@ -19,10 +19,8 @@ Pages.product = {
           <p class="lead">${product.text}</p>
           <p class="price"><b id="productPrice">${formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>
           ${product.cake ? cakeOrder(product) : cartOrder(product)}
-          <div class="made"><h2>${product.cat === 'cleanses' || product.cat === 'cakes' ? 'What is in it' : 'Made with'}</h2>
-            <ul>${product.made.map((item, i) => `<li style="--n:${i}">${item}</li>`).join('')}</ul></div>
-          <div class="made"><h2>Choose it for</h2>
-            <ul>${product.goodFor.map((item) => `<li><a href="#shop" data-do="shopByFunction" data-arg="${item}">${findFunction(item).name}</a></li>`).join('')}</ul></div>
+          ${['water', 'spices', 'stores'].includes(product.cat) ? '' : freshLine()}
+          ${product.cat === 'stores' ? '' : productFacts(product)}
           ${product.cat === 'cleanses' ? '<p class="mini">Speak to a doctor first if you are pregnant, breastfeeding, diabetic or on medication.</p>' : ''}
         </div>
       </section>
@@ -33,6 +31,12 @@ Pages.product = {
     $$('.rail', root).forEach(Motion.rail);
   },
 };
+
+const productFacts = (product) => `
+  <div class="made"><h2>${product.cat === 'cleanses' || product.cat === 'cakes' ? 'What is in it' : 'Made with'}</h2>
+    <ul>${product.made.map((item, i) => `<li style="--n:${i}">${item}</li>`).join('')}</ul></div>
+  <div class="made"><h2>Choose it for</h2>
+    <ul>${product.goodFor.map((item) => `<li><a href="#shop" data-do="shopByFunction" data-arg="${item}">${findFunction(item).name}</a></li>`).join('')}</ul></div>`;
 
 const cakeOrder = (product) => `
   <a class="btn wide" href="#cakes" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>

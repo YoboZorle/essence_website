@@ -88,6 +88,149 @@
 #nav a[aria-current]::after {
   transform: none;
 }
+/* Shop menu: a panel under the header on wide screens, part of the menu on smaller ones */
+.nav-shop {
+  display: flex;
+  align-items: center;
+}
+#nav .nav-shop > a {
+  padding-right: 2px;
+}
+#shopMenuButton {
+  width: 30px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+#shopMenuButton svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.6;
+  transition: rotate 0.3s var(--ease);
+}
+.nav-shop.open #shopMenuButton svg {
+  rotate: 180deg;
+}
+.shop-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 30px;
+}
+.shop-menu-head p {
+  font-size: 18px;
+  line-height: 1.45;
+}
+.shop-menu-head b {
+  display: block;
+  font-size: 19px;
+  font-weight: 750;
+}
+#shopMenu .btn {
+  flex: none;
+  padding: 15px 34px;
+}
+.btn.lime {
+  background: var(--lime);
+  color: var(--leaf);
+}
+.btn.lime:hover {
+  color: #fff;
+}
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(14px, 3vh, 34px) clamp(20px, 3.6vw, 64px);
+  margin-top: clamp(12px, 2.6vh, 28px);
+}
+#shopMenu .shelf a {
+  padding: 0;
+  width: auto;
+  white-space: normal;
+}
+.shelf a {
+  text-decoration: none;
+}
+#shopMenu a::after {
+  display: none;
+}
+.shelf img {
+  width: 100%;
+  height: clamp(110px, 21vh, 190px);
+  object-fit: contain;
+  transition: transform 0.5s var(--ease);
+}
+.shelf a:hover img {
+  transform: translateY(-6px) scale(1.05);
+}
+.shelf span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  font: 700 15px/1.25 var(--body);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.shelf svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  transition: translate 0.35s var(--ease);
+}
+.shelf a:hover svg {
+  translate: 6px 0;
+}
+@media (min-width: 1181px) {
+  #shopMenu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    background: #fff;
+    color: var(--leaf);
+    padding: 16px max(var(--g), calc((100vw - 1500px) / 2 + var(--g))) 40px;
+    box-shadow: 0 30px 50px rgb(18 61 40 / 0.16);
+    max-height: calc(100dvh - 72px);
+    overflow: auto;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-14px);
+    transition:
+      opacity 0.22s,
+      transform 0.35s var(--ease),
+      visibility 0s 0.25s;
+  }
+  .open > #shopMenu {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+  /* keeps the menu open while the mouse crosses the gap below the link */
+  .open::after {
+    content: '';
+    position: absolute;
+    left: 25%;
+    width: 50%;
+    bottom: 0;
+    height: 22px;
+  }
+  /* the other links step back while the shop menu is open */
+  #nav > a {
+    transition: opacity 0.25s;
+  }
+  .menu-open #nav > a:not(:hover, :focus-visible) {
+    opacity: 0.55;
+  }
+  #top.menu-open.menu-open {
+    background: #fff;
+    color: var(--leaf);
+    transform: none;
+  }
+}
+
 .tools {
   display: flex;
   align-items: center;
@@ -182,16 +325,23 @@
   text-underline-offset: 5px;
 }
 .foot-word {
-  font: 900 15.2vw/0.8 var(--head);
-  letter-spacing: -0.05em;
-  font-stretch: 78%;
-  white-space: nowrap;
-  color: var(--leaf2);
-  margin-top: 60px;
-  text-align: center;
+  /* The name is stretched to exactly the width of the page */
+  width: 100%;
+  height: auto;
+  margin-top: clamp(36px, 5vw, 70px);
+  fill: var(--leaf2);
+  stroke: none;
 }
-.fine {
-  font-size: 14px;
-  padding: 22px 0 26px;
-  max-width: 62em;
+.foot-word text {
+  font: 900 150px/1 var(--head);
+  letter-spacing: -0.04em;
+}
+
+.pill.searching svg {
+  animation: looking 0.9s ease-in-out infinite alternate;
+}
+@keyframes looking {
+  to {
+    transform: translateY(-5px);
+  }
 }

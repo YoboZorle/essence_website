@@ -12,9 +12,7 @@ const Overlay = (() => {
     $('#shade').hidden = false;
     $('#toast').classList.remove('on');
     document.body.classList.add('lock');
-    requestAnimationFrame(() =>
-      ($('[autofocus]', element) || $('button,a,input', element))?.focus({ preventScroll: true }),
-    );
+    requestAnimationFrame(() => ($('[autofocus]', element) || element).focus({ preventScroll: true }));
   }
 
   function hide(element) {
@@ -41,6 +39,30 @@ const Overlay = (() => {
     open(modal);
   }
 
+  /* On phones the window is a sheet: pull it down to close */
+  let pull = null;
+  $('#modal').addEventListener(
+    'touchstart',
+    (event) => {
+      pull = innerWidth <= 820 && $('#modal').scrollTop <= 0 ? { from: event.touches[0].clientY, by: 0 } : null;
+    },
+    { passive: true },
+  );
+  $('#modal').addEventListener(
+    'touchmove',
+    (event) => {
+      if (!pull) return;
+      pull.by = Math.max(0, event.touches[0].clientY - pull.from);
+      $('#modal').style.translate = `0 ${pull.by}px`;
+    },
+    { passive: true },
+  );
+  $('#modal').addEventListener('touchend', () => {
+    if (pull?.by > 90) close();
+    $('#modal').style.translate = '';
+    pull = null;
+  });
+
   /* Escape closes, and Tab stays inside the open window */
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') close();
@@ -48,7 +70,7 @@ const Overlay = (() => {
     const items = $$('button:not(:disabled),a[href],input,select', current).filter((item) => item.offsetParent);
     const [first, last] = [items[0], items.at(-1)];
     const edge = event.shiftKey ? first : last;
-    if (document.activeElement === edge) {
+    if (document.activeElement === edge || document.activeElement === current) {
       event.preventDefault();
       (event.shiftKey ? last : first).focus();
     }
@@ -78,7 +100,7 @@ function openOffer() {
       <h2>A healthy cake at their door in under ${SETTINGS.cakeMinutes} minutes</h2>
       <p>From ${formatMoney(SETTINGS.cakeFrom)} with free delivery and free sparklers.</p>
       <div class="row">
-        <a class="btn alt" href="#cakes" data-do="followLink" autofocus>Choose a cake ${icon('arrow')}</a>
+        <a class="btn alt" href="#cakes" data-do="followLink">Choose a cake ${icon('arrow')}</a>
         <button class="txt" type="button" data-do="closeOverlay">Not today</button>
       </div>
     </div>`,

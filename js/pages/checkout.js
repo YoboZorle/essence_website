@@ -4,7 +4,6 @@ const PAYMENTS = [
   { id: 'transfer', name: 'Bank transfer', text: 'Account number shown next' },
   { id: 'ussd', name: 'USSD', text: 'Pay from your phone' },
 ];
-const NIGERIAN_MOBILE = /^(\+?234|0)[789][01]\d{8}$/;
 let riderPin = null; // exact point for the rider, kept in memory only and never saved
 
 const radioCard = (group, value, title, text, checked) => `
@@ -16,6 +15,7 @@ Pages.checkout = {
   start(root) {
     if (!state.cart.length) return;
     rememberForm();
+    fillFromAccount();
     $('#orderArea').onchange = (event) => DeliveryLocation.setArea(event.target.value);
     $$('[name=mode]', root).forEach((radio) => {
       radio.onchange = () => {
@@ -47,11 +47,13 @@ const checkoutForm = () => `
   <section class="checkout wrap">
     <form id="orderForm" novalidate>
       <h1>Checkout</h1>
+      ${Account.current() ? '' : `<p class="login-hint">Have an account? <a href="#account" data-do="openEntry" data-arg="login">Log in</a> to fill this in for you.</p>`}
       <fieldset><legend>How would you like it?</legend><div class="options">
         ${radioCard('mode', 'delivery', 'Delivery', 'To your door, or theirs', state.mode === 'delivery')}
         ${radioCard('mode', 'pickup', 'Pickup', 'Free, from a store', state.mode === 'pickup')}
       </div></fieldset>
       <fieldset id="deliveryFields"><legend>Delivery address</legend>
+        ${savedAddresses()}
         <button type="button" class="locate" id="locateRider" data-do="attachLocation">${icon('pin')}<span id="riderPinText"></span></button>
         <div><label for="orderArea">Area</label><select id="orderArea"><option value="">Choose your area</option>
           ${CITIES.map(
@@ -62,6 +64,7 @@ const checkoutForm = () => `
           ).join('')}</select></div>
         <div><label for="orderAddress">Street address</label><input id="orderAddress" data-remember="address" autocomplete="street-address"></div>
         <div><label for="orderNote">Note for the rider (optional)</label><input id="orderNote" data-remember="note" placeholder="Gate colour, landmark, floor"></div>
+        ${Account.current() ? '<label class="check"><input type="checkbox" id="saveAddress"><span></span>Save this address to my account</label>' : ''}
       </fieldset>
       <fieldset id="pickupFields"><legend>Pickup store</legend><div class="options">
         ${STORES.map((store) => radioCard('store', store.id, store.name, openingLine(store), store.id === state.store)).join('')}
@@ -84,6 +87,30 @@ const checkoutForm = () => `
       <small>Preview only. No payment is taken and no order is sent.</small>
     </aside>
   </section>`;
+
+/* ---------- help from the account ---------- */
+function fillFromAccount() {
+  const account = Account.current();
+  if (!account) return;
+  const fields = { orderName: account.name, orderPhone: account.phone, orderEmail: account.email };
+  Object.entries(fields).forEach(([id, value]) => {
+    if (!$(`#${id}`).value) $(`#${id}`).value = value;
+  });
+}
+
+const savedAddresses = () => {
+  const addresses = Account.current()?.addresses ?? [];
+  if (!addresses.length) return '';
+  return `<div class="chips">${addresses.map((address, i) => `<button type="button" class="chip" data-do="useAddress" data-arg="${i}">${escapeHTML(address.street)}, ${address.area}</button>`).join('')}</div>`;
+};
+
+Actions.useAddress = (index) => {
+  const { area, street } = Account.current().addresses[index];
+  const field = $('#orderAddress');
+  field.value = street;
+  field.dispatchEvent(new Event('input', { bubbles: true }));
+  DeliveryLocation.setArea(area);
+};
 
 function drawTotals() {
   if (!$('#orderTotals')) return;
@@ -121,13 +148,15 @@ async function attachLocation() {
   }
   drawRiderPin('Finding you…');
   try {
-    const { inZone, area, point } = await DeliveryLocation.detect();
+    const { inZone, area, place, point } = await DeliveryLocation.detect({ within: 100 }); // a rider needs the exact spot
     if (!inZone) return drawRiderPin(`You are outside our delivery areas. The nearest is ${area.name}.`);
     riderPin = point;
-    DeliveryLocation.setArea(area.name);
+    DeliveryLocation.setArea(area.name, place?.name || area.name);
     drawRiderPin();
-  } catch {
-    drawRiderPin('Your location was not shared. Type the address below.');
+  } catch (reason) {
+    drawRiderPin(
+      `${(LOCATION_PROBLEMS[reason] || LOCATION_PROBLEMS.unavailable).split('. ')[0]}. Type the address below.`,
+    );
   }
 }
 
@@ -142,51 +171,71 @@ function findProblem(order) {
   if (state.mode === 'delivery' && !state.area) return ['orderArea', 'Choose your delivery area.'];
   if (state.mode === 'delivery' && !order.address) return ['orderAddress', 'Add the street address.'];
   if (!order.name) return ['orderName', 'Add your full name.'];
-  if (!NIGERIAN_MOBILE.test(order.phone.replace(/[\s()-]/g, '')))
-    return ['orderPhone', 'Enter a Nigerian mobile number, such as 0803 000 0000.'];
-  if (order.email && !/^\S+@\S+\.\S+$/.test(order.email)) return ['orderEmail', 'Check the email address.'];
+  if (!isPhone(order.phone)) return ['orderPhone', 'Enter a Nigerian mobile number, such as 0803 000 0000.'];
+  if (order.email && !isEmail(order.email)) return ['orderEmail', 'Check the email address.'];
   return null;
 }
 
 function placeOrder() {
   const read = (id) => $(`#${id}`).value.trim();
-  const order = {
+  const customer = {
     address: read('orderAddress'),
+    note: read('orderNote'),
     name: read('orderName'),
     phone: read('orderPhone'),
     email: read('orderEmail'),
   };
   clearProblems();
-  const problem = findProblem(order);
+  const problem = findProblem(customer);
   if (problem) {
     const [id, message] = problem;
     $('#orderError').textContent = message;
     $(`#${id}`).setAttribute('aria-invalid', 'true');
     return $(`#${id}`).focus();
   }
-  const page = confirmation(order);
+  if (state.mode === 'delivery' && $('#saveAddress')?.checked) {
+    Account.addAddress({ area: state.area, street: customer.address });
+  }
+  const fee = Cart.deliveryFee() || 0;
+  const order = Orders.create({
+    ...customer,
+    phone: cleanPhone(customer.phone),
+    mode: state.mode,
+    area: state.area,
+    storeName: STORES.find((store) => store.id === state.store).name,
+    payment: $('[name=payment]:checked').value,
+    lines: state.cart.map((line) => ({ ...line, paid: Cart.linePrice(line) })),
+    fee,
+    total: Cart.subtotal() + fee,
+  });
+  state.lastOrder = { number: order.number, phone: order.phone };
   riderPin = null;
+  accountTab = 'overview'; // so that Track this order opens on it
   Cart.clear();
-  $('#app').innerHTML = page;
+  $('#app').innerHTML = confirmation(order);
   drawCart();
   scrollTo({ top: 0, behavior: 'instant' });
   $('#app').focus({ preventScroll: true });
 }
 
 function confirmation(order) {
-  const store = STORES.find((item) => item.id === state.store);
-  const where = state.mode === 'pickup' ? `Pickup from ${store.name}` : `Delivery to ${order.address}, ${state.area}`;
-  const photos = [...new Set(state.cart.map((line) => line.id))].slice(0, 5);
+  const photos = [...new Set(order.lines.map((line) => line.id))].slice(0, 5);
+  const account = Account.current();
   return `
     <section class="done">
       <div class="hopping" aria-hidden="true">${photos.map((id, i) => `<span style="--n:${i}">${picture(findProduct(id).pack, { eager: true })}</span>`).join('')}</div>
       <h1>Thank you, ${escapeHTML(order.name.split(' ')[0])}</h1>
-      <p class="lead">This is how the confirmation will look. No payment was taken and nothing was sent.</p>
+      <p class="lead">Your order number is <b>${order.number}</b>. This is a preview, so no payment was taken and nothing was sent.</p>
       <div class="slip">
-        <p>${escapeHTML(where)}</p><ul class="lines">${state.cart.map((line) => cartLine(line, false)).join('')}</ul>
-        <p class="tot"><span>Total</span><b>${formatMoney(Cart.subtotal() + (Cart.deliveryFee() || 0))}</b></p>
+        ${orderSteps(order)}
+        <p class="order-place">${icon('pin')}<span>${escapeHTML(orderPlace(order))}</span></p>
+        <ul class="lines">${order.lines.map((line) => cartLine(line, false)).join('')}</ul>
+        <p class="tot"><span>Total</span><b>${formatMoney(order.total)}</b></p>
       </div>
-      <a class="btn" href="#shop">Keep shopping ${icon('arrow')}</a>
+      <div class="row">
+        <a class="btn" href="${account ? '#account' : '#track'}">Track this order ${icon('arrow')}</a>
+        ${account ? '<a class="btn alt" href="#shop">Keep shopping</a>' : '<a class="btn alt" href="#account" data-do="openEntry" data-arg="signup">Create an account to keep it</a>'}
+      </div>
     </section>`;
 }
 

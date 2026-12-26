@@ -95,7 +95,7 @@
 /* who is it for */
 .occasion-line {
   margin: 26px 0 20px;
-  font-size: 18px;
+  font-size: 19px;
 }
 #occasionPanel {
   min-height: 200px;
@@ -160,7 +160,7 @@
   gap: 22px;
 }
 #cakeForm small {
-  font-size: 14px;
+  font-size: 15px;
   display: block;
   margin-top: 5px;
 }
@@ -200,7 +200,7 @@
 .extras span {
   display: block;
   padding: 10px 12px 12px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1.25;
 }
 .extras b {
@@ -242,7 +242,7 @@
   overflow-wrap: anywhere;
   min-height: 1em;
   font-weight: 600;
-  font-size: 17px;
+  font-size: 18px;
 }
 .gift-card #cardMessage {
   font-weight: 800;

@@ -1,0 +1,95 @@
+/* Frequently asked questions. Answers use the settings, so prices and times stay in step.
+   home: true also shows the question on the home page. */
+const FAQ = [
+  {
+    topic: 'Ordering and payment',
+    items: [
+      {
+        question: 'How do I place an order?',
+        home: true,
+        answer:
+          'Add what you like to your cart, open the cart and go to checkout. Choose delivery or pickup, add your details and pay. You do not need an account.',
+      },
+      {
+        question: 'Do I need an account?',
+        answer:
+          'No. An account is useful if you order often: it keeps your order history, saves your addresses, and lets you order the same things again in one tap.',
+      },
+      { question: 'How can I pay?', answer: 'Checkout offers card, bank transfer and USSD.' },
+      {
+        question: 'Can I get a better price for buying more?',
+        answer: `Yes. Juices and wellness shots cost ${SETTINGS.packDiscount * 100}% less when you choose a pack of ${SETTINGS.packSize}.`,
+      },
+    ],
+  },
+  {
+    topic: 'Delivery and pickup',
+    items: [
+      {
+        question: 'Where do you deliver?',
+        home: true,
+        answer: `We deliver in ${CITIES.join(' and ')}. The site finds your area from your location, or you can choose it yourself. Every area and its fee is on the <a href="#locations">Stores page</a>.`,
+      },
+      {
+        question: 'How do I track my order?',
+        home: true,
+        answer:
+          'Open <a href="#track">Track an order</a> and enter your order number with the phone number you used. If you are logged in, your orders are already on <a href="#account">your account</a>.',
+      },
+      {
+        question: 'Can I pick up my order instead?',
+        answer: 'Yes. Choose Pickup at checkout and select a store. Pickup is always free.',
+      },
+      {
+        question: 'What happens to my location?',
+        answer:
+          'It is used on your own phone or computer to find the nearest delivery area. We save the name of the area, never your exact position.',
+      },
+    ],
+  },
+  {
+    topic: 'Our food',
+    items: [
+      {
+        question: 'Do you use preservatives or anything artificial?',
+        home: true,
+        answer:
+          'No. Everything is made fresh every working day with healthy fruits, roots and naturals. No artificials and no preservatives.',
+      },
+      {
+        question: 'How do I know what is in a product?',
+        answer:
+          'Every product page lists its ingredients. In the <a href="#shop">shop</a>, choose List to read the ingredients of everything at once.',
+      },
+      {
+        question: 'What if I have an allergy?',
+        answer:
+          'Read the ingredients on the product page first, and <a href="#contact">ask us</a> before you order if you are not sure. Some products contain nuts, dairy, honey or wheat.',
+      },
+      {
+        question: 'Are cleanses right for everyone?',
+        answer:
+          'No. Speak to a doctor first if you are pregnant, breastfeeding, diabetic or on medication. Our products are food, not medicine.',
+      },
+    ],
+  },
+  {
+    topic: 'FastestCakes',
+    items: [
+      {
+        question: `How fast is FastestCakes?`,
+        home: true,
+        answer: `Under ${SETTINGS.cakeMinutes} minutes when a store is open. You can also pick a day and time in advance.`,
+      },
+      {
+        question: 'What do cakes cost?',
+        answer: `Cakes and wellness packs start from ${formatMoney(SETTINGS.cakeFrom)}. Delivery and sparklers are free.`,
+      },
+      {
+        question: 'Can I send a cake to someone else?',
+        answer:
+          'Yes. Add their name and your message while you <a href="#cakes">build the cake</a>, then enter their address at checkout.',
+      },
+    ],
+  },
+];

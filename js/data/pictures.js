@@ -1,5 +1,34 @@
 /* Width and height of every picture, so pages do not jump while pictures load. */
 const PICTURE_SIZES = {
+  m_all: [610, 450],
+  m_juices: [610, 450],
+  m_shots: [610, 450],
+  m_salads: [610, 450],
+  m_water: [610, 450],
+  m_seamoss: [610, 450],
+  m_spices: [610, 450],
+  m_cleanses: [610, 450],
+  m_cakes: [610, 450],
+  m_stores: [610, 450],
+
+  h_honey: [482, 621],
+  h_cocoa: [504, 639],
+  h_scrub: [596, 497],
+  h_spray: [280, 783],
+  h_wash: [524, 710],
+  h_tissue: [700, 633],
+  h_pads: [700, 517],
+  h_sticker: [424, 703],
+  'p_beauty-water': [800, 960],
+  'p_bamboo-tissue': [800, 960],
+  'p_berclean-detergent': [800, 960],
+  'p_sanitary-pad': [800, 960],
+  'p_radiation-sticker': [800, 960],
+  'p_herb-honey': [640, 768],
+  'p_hot-cocoa': [640, 768],
+  'p_body-scrub': [638, 765],
+  f_stores: [1200, 900],
+
   b_beet: [364, 723],
   b_carrot: [364, 723],
   b_green: [364, 723],
@@ -98,6 +127,10 @@ const PICTURE_SIZES = {
 /* Stand-in photos, all under the Creative Commons Attribution 2.0 licence (business use allowed with credit).
    Remove a line once its photo is replaced with one of your own. */
 const PHOTO_CREDITS = [
+  { by: 'Jeremy Keith', link: 'https://www.flickr.com/photos/adactio/3435637679', used: 'herb-honey' },
+  { by: 'loneyvs', link: 'https://www.flickr.com/photos/loneymops/4208457671', used: 'hot-cocoa' },
+  { by: 'mriggen', link: 'https://www.flickr.com/photos/riggenransom/9290433208', used: 'body-scrub' },
+
   { by: 'Kari Sullivan', link: 'https://www.flickr.com/photos/ilovemypit/3652108873', used: 'green-reset' },
   { by: "Shari's Berries", link: 'https://www.flickr.com/photos/sharisberries/17188958826', used: 'zobo-glow' },
   { by: 'Breville USA', link: 'https://www.flickr.com/photos/breville/8735922360', used: 'sunrise-carrot' },

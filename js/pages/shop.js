@@ -1,4 +1,5 @@
-/* Shop: the one place to browse and buy. Pictures view for browsing, list view for reading every ingredient. */
+/* Shop: the one place to browse and buy. It opens on Hot Picks: the most popular products first, then everything else.
+   Pictures view is for browsing, list view for reading every ingredient. */
 const filters = {
   category: 'all',
   functions: new Set(),
@@ -9,7 +10,7 @@ const filters = {
 };
 
 const SORTS = {
-  featured: ['Featured', null],
+  featured: ['Hot Picks first', null],
   low: ['Price, low to high', (a, b) => a.price - b.price],
   high: ['Price, high to low', (a, b) => b.price - a.price],
   name: ['Name', (a, b) => a.name.localeCompare(b.name)],
@@ -20,15 +21,14 @@ Pages.shop = {
   html: () => `
     <section class="shop-hero">
       <div class="wrap"><h1 class="rv">${risingWords('The shop')}</h1>
-      <p class="rv">Everything we make, with every ingredient listed. Delivered to you or ready for pickup.</p></div>
+      <p class="rv">Everything we make, with every ingredient listed, and good things for your home. Delivered to you or ready for pickup.</p></div>
       ${driftingFruit('c_cucumber-slice', { x: 60, y: 24, size: 'clamp(80px,11vw,170px)', scroll: 24, mouse: 26 })}
       ${driftingFruit('c_apple', { x: 74, y: 34, size: 'clamp(90px,14vw,220px)', scroll: 40, spin: -30, mouse: -34 })}
       ${driftingFruit('c_mint', { x: 87, y: 52, size: 'clamp(80px,12vw,190px)', scroll: 60, mouse: 50 })}
     </section>
     <section class="shop wrap">
       <div class="category-tabs scroll" role="group" aria-label="Categories">
-        <button type="button" data-do="filterCategory" data-arg="all">Shop all</button>
-        ${CATEGORIES.map((category) => `<button type="button" data-do="filterCategory" data-arg="${category.id}">${category.name}</button>`).join('')}
+        ${SHOP_TABS.map(({ id, name }) => `<button type="button" data-do="filterCategory" data-arg="${id}"><i>${icon(id)}</i>${name}</button>`).join('')}
       </div>
       <div class="filters">
         <div class="search-field"><label for="shopSearch">Search</label><input id="shopSearch" type="search" placeholder="Ingredient or name" autocomplete="off"></div>
@@ -84,8 +84,14 @@ function visibleProducts() {
   return filters.query ? products : products.sort((a, b) => Boolean(b.popular) - Boolean(a.popular));
 }
 
+/* Healthy Stores has soap and tissue, so Function does not apply there */
+const hasFunctions = () =>
+  PRODUCTS.some(({ cat, goodFor }) => (filters.category === 'all' || cat === filters.category) && goodFor.length);
+
 function drawShop() {
+  $('.filters fieldset').classList.toggle('off', !hasFunctions());
   const products = visibleProducts();
+  const hotPicksFirst = filters.sort === 'featured';
   const filtered = filters.category !== 'all' || filters.functions.size || filters.query || filters.inStock;
   $$('.category-tabs button').forEach((tab) => tab.setAttribute('aria-pressed', tab.dataset.arg === filters.category));
   $$('.filters .chip').forEach((chip) => chip.setAttribute('aria-pressed', filters.functions.has(chip.dataset.arg)));
@@ -98,11 +104,20 @@ function drawShop() {
       ? nothingFound()
       : filters.view === 'list'
         ? productList(products)
-        : productGrid(products);
+        : hotPicksFirst && !filtered
+          ? hotPicks(products)
+          : productGrid(products);
   });
 }
 
 const productGrid = (products) => `<div class="grid">${products.map(productCard).join('')}</div>`;
+
+/* The Hot Picks tab */
+const hotPicks = (products) => {
+  const popular = products.filter((product) => product.popular);
+  const others = products.filter((product) => !product.popular);
+  return `<h2 class="grid-title">Hot Picks</h2>${productGrid(popular)}<h2 class="grid-title">More from the shop</h2>${productGrid(others)}`;
+};
 
 const nothingFound = () => `
   <div class="empty">${picture('c_lime')}<p>Nothing matches all of that. Try removing a filter.</p></div>`;
@@ -122,7 +137,7 @@ const productList = (products) =>
 
 const productRow = (product) => `
   <li class="${product.stock ? '' : 'gone'}" data-peek="${photoOf(product)}" data-key="${product.id}" data-fly>
-    <a href="#p-${product.id}"><span class="thumb">${picture(photoOf(product))}</span><span class="row-name"><b>${product.name}</b><small>${product.made.join(', ')}</small></span></a>
+    <a href="#p-${product.id}"><span class="thumb">${picture(photoOf(product))}</span><span class="row-name"><b>${product.name}</b><small>${product.cat === 'stores' ? product.text : product.made.join(', ')}</small></span></a>
     <span class="row-price">${product.stock ? formatMoney(product.price) : 'Sold out'}</span>${quickBuy(product)}
   </li>`;
 
@@ -158,6 +173,7 @@ function resetFilters(changes = {}) {
 Object.assign(Actions, {
   filterCategory(id) {
     filters.category = id;
+    if (!hasFunctions()) filters.functions.clear();
     drawShop();
   },
   filterFunction(id) {

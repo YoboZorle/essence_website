@@ -135,7 +135,7 @@
 }
 .tabs button {
   background: #fff;
-  font-size: 18px;
+  font-size: 19px;
 }
 .tabs button[aria-selected='true'] {
   background: var(--leaf);
@@ -173,7 +173,7 @@
   margin: 0;
   cursor: pointer;
   white-space: nowrap;
-  font-size: 16px;
+  font-size: 17px;
   position: relative;
 }
 .check input {
@@ -284,7 +284,7 @@
 }
 .cap p {
   color: var(--soft);
-  font-size: 15px;
+  font-size: 16px;
   margin-top: 3px;
 }
 .buy {
@@ -294,7 +294,7 @@
   gap: 8px;
 }
 .buy b {
-  font-size: 18px;
+  font-size: 19px;
   white-space: nowrap;
 }
 .plus {
@@ -319,7 +319,7 @@
   left: 14px;
   top: 14px;
   z-index: 2;
-  font: 700 14px/1 var(--body);
+  font: 700 15px/1 var(--body);
   background: #fff;
   color: var(--leaf);
   padding: 8px 12px;
@@ -417,7 +417,7 @@
 }
 .line small {
   display: block;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--soft);
   line-height: 1.35;
   overflow-wrap: anywhere;
@@ -466,7 +466,7 @@
   color: var(--leaf);
   border-radius: 99px;
   padding: 7px 14px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .drift {
   --dx: 0px;

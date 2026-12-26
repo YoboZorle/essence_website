@@ -15,7 +15,7 @@
   --c: #fff;
   --i: var(--leaf);
   --r: 26px;
-  --g: max(16px, 4.2vw);
+  --g: max(16px, 4.2vw, env(safe-area-inset-left, 0px));
   --ease: cubic-bezier(0.2, 0.9, 0.25, 1);
   --pop: cubic-bezier(0.2, 1.3, 0.35, 1);
   --head: 'Anybody', 'Arial Black', sans-serif;
@@ -56,7 +56,7 @@ body {
   margin: 0;
   background: var(--white);
   color: var(--ink);
-  font: 17px/1.55 var(--body);
+  font: 18px/1.55 var(--body);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -135,6 +135,9 @@ svg {
   stroke-linejoin: round;
   flex: none;
 }
+svg .t {
+  fill: var(--lime);
+}
 [hidden] {
   display: none !important;
 }
@@ -200,7 +203,7 @@ main:focus {
 .head p {
   margin-top: 14px;
   max-width: 42em;
-  font-size: 18px;
+  font-size: 19px;
 }
 .scroll {
   display: flex;
@@ -222,7 +225,7 @@ fieldset {
 label,
 legend {
   font-weight: 650;
-  font-size: 15px;
+  font-size: 16px;
   padding: 0;
   margin-bottom: 7px;
   display: block;
@@ -237,7 +240,7 @@ textarea {
   padding: 10px 15px;
   background: #fff;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 18px;
   transition: border-color 0.2s;
 }
 select {

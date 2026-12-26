@@ -17,6 +17,7 @@ const DEFAULT_CAKE = {
 const state = {
   cart: [], // { key, id, qty, pack, extras, cake }
   area: '', // name of the delivery area
+  place: '', // where the customer is, such as Maryland. Empty when they chose the area by hand
   areaAsked: false, // true once the customer has answered or skipped the location question
   mode: 'delivery', // or 'pickup'
   store: STORES[0].id,
@@ -50,7 +51,9 @@ const Cart = {
   packPrice: (product) => Math.round(product.price * SETTINGS.packSize * (1 - SETTINGS.packDiscount)),
   extrasPrice: (ids = []) => ids.reduce((sum, id) => sum + findProduct(id).price, 0),
 
+  /* A placed order keeps the price that was paid */
   linePrice(line) {
+    if (line.paid) return line.paid;
     const product = findProduct(line.id);
     return (line.pack ? Cart.packPrice(product) : product.price) + Cart.extrasPrice(line.extras);
   },
