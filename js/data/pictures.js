@@ -1,5 +1,6 @@
 /* Width and height of every picture, so pages do not jump while pictures load. */
 const PICTURE_SIZES = {
+  founder: [1052, 1125],
   m_all: [610, 450],
   m_juices: [610, 450],
   m_shots: [610, 450],

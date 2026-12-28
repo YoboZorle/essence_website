@@ -13,8 +13,8 @@ const SETTINGS = {
   passwordLength: 8,
   /* Preview only: minutes after ordering when each tracking step lights up. The real shop sets steps from the dashboard. */
   previewTrackingMinutes: [0, 1, 2, 4],
-  cakeMinutes: 50,
-  cakeFrom: 23500,
+  giftMinutes: 50,
+  giftFrom: 23500,
   packSize: 6,
   packDiscount: 0.1,
   lowStock: 6,
@@ -30,7 +30,7 @@ const CATEGORIES = [
   { id: 'seamoss', name: 'Sea moss', photo: 'p_moss-original', tone: 'lime' },
   { id: 'spices', name: 'Cooking spices', photo: 'p_suya-spice', tone: 'mint' },
   { id: 'cleanses', name: 'Cleanses', photo: 'p_cleanse-1', tone: 'lime' },
-  { id: 'cakes', name: 'Cakes and gifts', photo: 'p_berry-cake', tone: 'pale' },
+  { id: 'cakes', name: 'Healthy Gifts', photo: 'p_berry-cake', tone: 'pale' },
   { id: 'stores', name: 'Healthy Stores', photo: 'f_stores', tone: 'mint' }, // things for the home and body
 ];
 

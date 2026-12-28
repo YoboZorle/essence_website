@@ -74,21 +74,21 @@ const FAQ = [
     ],
   },
   {
-    topic: 'FastestCakes',
+    topic: 'Healthy Gifts',
     items: [
       {
-        question: `How fast is FastestCakes?`,
+        question: 'How fast are Healthy Gifts?',
         home: true,
-        answer: `Under ${SETTINGS.cakeMinutes} minutes when a store is open. You can also pick a day and time in advance.`,
+        answer: `Under ${SETTINGS.giftMinutes} minutes when a store is open. You can also pick a day and time in advance.`,
       },
       {
-        question: 'What do cakes cost?',
-        answer: `Cakes and wellness packs start from ${formatMoney(SETTINGS.cakeFrom)}. Delivery and sparklers are free.`,
+        question: 'What do gifts cost?',
+        answer: `Cakes and wellness boxes start from ${formatMoney(SETTINGS.giftFrom)}. Delivery and sparklers are free.`,
       },
       {
-        question: 'Can I send a cake to someone else?',
+        question: 'Can I send a gift to someone else?',
         answer:
-          'Yes. Add their name and your message while you <a href="#cakes">build the cake</a>, then enter their address at checkout.',
+          'Yes. Add their name and your message while you <a href="#gifts">personalise the gift</a>, then enter their address at checkout.',
       },
     ],
   },

@@ -7,7 +7,7 @@ Pages.faq = {
   html: () => `
     <section class="faq-hero"><div class="wrap">
       <h1>${risingWords('Questions, answered')}</h1>
-      <div class="search-field"><label for="faqSearch">Search the answers</label><input id="faqSearch" type="search" placeholder="Delivery, cake, account" autocomplete="off"></div>
+      <div class="search-field"><label for="faqSearch">Search the answers</label><input id="faqSearch" type="search" placeholder="Delivery, gifts, account" autocomplete="off"></div>
     </div></section>
     <section class="faq wrap">
       ${FAQ.map(({ topic, items }) => `<div class="faq-topic"><h2>${topic}</h2><div>${items.map(faqItem).join('')}</div></div>`).join('')}

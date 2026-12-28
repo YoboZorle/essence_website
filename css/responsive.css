@@ -94,6 +94,9 @@
     width: 20px;
     height: 20px;
   }
+  .founder {
+    margin-top: 64px;
+  }
   .need-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -513,7 +516,7 @@
     min-height: 0;
   }
   .founder-photo {
-    min-height: 52svh;
+    min-height: 50svh;
   }
   .founder-text {
     padding-top: 44px;
@@ -845,7 +848,7 @@
 
   .pill {
     padding: 0 10px;
-    max-width: 112px;
+    max-width: 150px;
   }
   .pill span {
     overflow: hidden;
@@ -862,6 +865,10 @@
   }
   .tools {
     gap: 0;
+    min-width: 0;
+  }
+  .tools .ico {
+    flex: none;
   }
   .ico {
     width: 44px;
@@ -906,13 +913,8 @@
   }
 
   .pill {
-    width: 44px;
-    padding: 0;
-    justify-content: center;
-    background: none !important;
-  }
-  .pill span {
-    display: none;
+    padding: 0 8px;
+    gap: 4px;
   }
   .ico {
     width: 42px;

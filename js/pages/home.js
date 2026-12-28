@@ -1,4 +1,4 @@
-/* Home page, in this order: opening scene, one quiet promise line, shop by need, squeeze scene, cakes, the shelf with
+/* Home page, in this order: opening scene, one quiet promise line, shop by need, squeeze scene, gifts, the shelf with
    every category, most popular, cleanses, reviews, story, stores, questions. Change the order in Pages.home below. */
 const Pages = {};
 let heroIndex = 0;
@@ -10,7 +10,7 @@ Pages.home = {
       promiseSection(),
       needSection(),
       squeezeSection(),
-      cakeSection(),
+      giftSection(),
       shelfSection(),
       popularSection(),
       cleanseSection(),
@@ -60,8 +60,8 @@ function heroSection() {
       <div class="bits" aria-hidden="true">${fruit}</div>
       <div class="glass" data-par="14" data-depth="18">${picture(juice.glass, { alt: `A glass of ${product.name}`, eager: true })}</div>
       <div class="hero-copy">
-        <h1>Fresh juice, wellness shots and healthy cakes, delivered in Lagos and Abuja</h1>
-        <div class="row"><a class="btn" href="#shop">Shop All ${icon('arrow')}</a><a class="txt" href="#cakes">Send a cake</a></div>
+        <h1>Fresh juice, wellness shots and healthy gifts, delivered in Lagos and Abuja</h1>
+        <div class="row"><a class="btn" href="#shop">Shop All ${icon('arrow')}</a><a class="txt" href="#gifts">Send a gift</a></div>
       </div>
       <div class="hero-pick">
         <div class="swatches" role="group" aria-label="Choose a juice">${choices}</div>
@@ -259,22 +259,22 @@ function animateSqueeze(progress, section) {
 }
 
 /* ---------- the rest of the page ---------- */
-const cakeSection = () => `
+const giftSection = () => `
   <section class="band cake-band">
     <div class="wrap two">
       <div class="rv">
-        <h2>${risingWords(`Healthy cakes in under ${SETTINGS.cakeMinutes} minutes`)}</h2>
-        <p class="lead">Birthday cakes and wellness packs for friends, family, your bestie or your boss. From ${formatMoney(SETTINGS.cakeFrom)}, with free delivery and free sparklers.</p>
-        <div class="row"><a class="btn" href="#cakes">Build a cake order ${icon('arrow')}</a></div>
+        <h2>${risingWords(`Healthy gifts in under ${SETTINGS.giftMinutes} minutes`)}</h2>
+        <p class="lead">Birthday cakes and wellness boxes for friends, family, your bestie or your boss. From ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers.</p>
+        <div class="row"><a class="btn" href="#gifts">Choose a gift ${icon('arrow')}</a></div>
       </div>
-      <div class="cake-photo" id="homeCake" data-par="-8">${picture('c_berry-cake', { alt: 'Chocolate cake crowned with strawberries and blueberries, with a lit sparkler' })}<canvas aria-hidden="true"></canvas></div>
+      <div class="cake-photo" id="homeCake" data-par="-8">${picture('c_berry-cake', { alt: 'Chocolate cake crowned with strawberries and blueberries, with a lit sparkler' })}${picture('k_hamper', { alt: 'A green gift box packed with juices, wellness shots, sea moss and fruit', className: 'gift-box' })}<canvas aria-hidden="true"></canvas></div>
     </div>
     ${driftingFruit('c_mint', { x: 2, y: 74, size: '12vw', scroll: -40 })}
   </section>`;
 
 const shelfSection = () => `
   <section class="band shelf-band"><div class="wrap">
-    <div class="head-link">${sectionHead('Everything on the shelf', 'Fresh juice, wellness shots, cakes, cleanses and good things for your home and body.')}
+    <div class="head-link">${sectionHead('Everything on the shelf', 'Fresh juice, wellness shots, gifts, cleanses and good things for your home and body.')}
       <a class="btn lime" href="#shop" data-do="shopByCategory" data-arg="all">Shop All Products</a></div>
     ${categoryShelf()}
   </div></section>`;

@@ -92,15 +92,15 @@ function toast(text) {
 function openOffer() {
   Overlay.openModal(
     'offer',
-    'FastestCakes offer',
+    'Healthy Gifts offer',
     `
     <div class="offer-photo">${picture('p_berry-cake', { alt: 'Chocolate cake crowned with strawberries and blueberries' })}<canvas aria-hidden="true"></canvas></div>
     <div class="offer-text">
-      <p>FastestCakes</p>
-      <h2>A healthy cake at their door in under ${SETTINGS.cakeMinutes} minutes</h2>
-      <p>From ${formatMoney(SETTINGS.cakeFrom)} with free delivery and free sparklers.</p>
+      <p>Healthy Gifts</p>
+      <h2>A healthy gift at their door in under ${SETTINGS.giftMinutes} minutes</h2>
+      <p>From ${formatMoney(SETTINGS.giftFrom)} with free delivery and free sparklers.</p>
       <div class="row">
-        <a class="btn alt" href="#cakes" data-do="followLink">Choose a cake ${icon('arrow')}</a>
+        <a class="btn alt" href="#gifts" data-do="followLink">Choose a gift ${icon('arrow')}</a>
         <button class="txt" type="button" data-do="closeOverlay">Not today</button>
       </div>
     </div>`,
@@ -111,11 +111,11 @@ function openOffer() {
 /* ---------- search ---------- */
 function openSearch() {
   const layer = $('#search');
-  const ideas = ['Zobo', 'Ginger', 'Sea moss', 'Cake', 'Salad'];
+  const ideas = ['Zobo', 'Ginger', 'Sea moss', 'Gift', 'Salad'];
   layer.innerHTML = `
     <form role="search">
       <label for="searchInput">Search the shop</label>
-      <div class="search-box"><input id="searchInput" type="search" autocomplete="off" placeholder="Ginger, sea moss, birthday cake" autofocus>${closeButton()}</div>
+      <div class="search-box"><input id="searchInput" type="search" autocomplete="off" placeholder="Ginger, sea moss, birthday gift" autofocus>${closeButton()}</div>
       <div class="chips">${ideas.map((idea) => `<button type="button" class="chip" data-do="searchFor" data-arg="${idea}">${idea}</button>`).join('')}</div>
     </form>
     <div class="found" id="found"></div>`;
@@ -174,7 +174,7 @@ function filledCart() {
       .join('')}</div>`
     : '';
   const delivery = Cart.hasCake()
-    ? 'Delivery is free because there is a cake in your cart.'
+    ? 'Delivery is free because there is a gift in your cart.'
     : state.area
       ? `Delivery to ${state.area} is ${formatMoney(findArea(state.area).fee)}. Pickup is free.`
       : 'Delivery is worked out at checkout. Pickup is free.';

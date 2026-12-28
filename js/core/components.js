@@ -85,10 +85,10 @@ function stockTag(product) {
   return product.stock <= SETTINGS.lowStock ? `<em class="tag">Only ${product.stock} left</em>` : '';
 }
 
-/* Cakes are personalised first, everything else goes straight into the cart */
+/* Gifts are personalised first, everything else goes straight into the cart */
 const quickBuy = (product) =>
   product.cake
-    ? `<a class="plus" href="#cakes" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
+    ? `<a class="plus" href="#gifts" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
     : `<button class="plus" type="button" data-do="addToCart" data-arg="${product.id}" ${product.stock ? '' : 'disabled'} aria-label="Add ${product.name} to cart">${icon('plus')}</button>`;
 
 /* Photo first; the branded pack slides up on hover */
@@ -135,7 +135,7 @@ function selectTab(panel, id, scroll = true) {
 
 const cakeDetails = ({ to, message, when, date, time, sparklers }) => `
   <small>For ${escapeHTML(to || 'someone special')}${message ? `: “${escapeHTML(message)}”` : ''}</small>
-  <small>${when === 'asap' ? `In under ${SETTINGS.cakeMinutes} minutes` : `${escapeHTML(date)} at ${escapeHTML(time)}`}${sparklers ? ', free sparklers' : ''}</small>`;
+  <small>${when === 'asap' ? `In under ${SETTINGS.giftMinutes} minutes` : `${escapeHTML(date)} at ${escapeHTML(time)}`}${sparklers ? ', free sparklers' : ''}</small>`;
 
 function cartLine(line, editable = true) {
   const product = findProduct(line.id);
@@ -181,22 +181,9 @@ Actions.slideCarousel = (direction, button) => {
 
 /* ---------- deliveries and the promise ---------- */
 
-/* A quiet line whose digits roll up to their place when it comes into view (see .counter in css/support.css) */
-function deliveryCounter() {
-  const text = SETTINGS.deliveries.toLocaleString('en-NG');
-  let digits = 0;
-  const columns = [...text]
-    .map((char) => {
-      if (char === ',') return '<i>,</i>';
-      const steps = digits * 10 + Number(char);
-      digits += 1;
-      const strip = Array.from({ length: steps + 1 }, (_, i) => `<span>${i % 10}</span>`).join('');
-      return `<span class="digit" style="--steps:${steps};--n:${digits}"><span>${strip}</span></span>`;
-    })
-    .join('');
-  return `
-    <p class="counter rv"><b role="img" aria-label="${text}+">${columns}<i>+</i></b> successful deliveries and counting, since ${SETTINGS.since}</p>`;
-}
+/* A quiet line that counts up each time it comes into view (Motion.countUp) */
+const deliveryCounter = () => `
+  <p class="counter"><b data-count="${SETTINGS.deliveries}">${SETTINGS.deliveries.toLocaleString('en-NG')}+</b> successful deliveries and counting, since ${SETTINGS.since}</p>`;
 
 const freshLine = () => `
   <p class="fresh">Made fresh every working day with healthy fruits, roots and naturals. No artificials or preservatives.</p>`;

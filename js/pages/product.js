@@ -39,8 +39,8 @@ const productFacts = (product) => `
     <ul>${product.goodFor.map((item) => `<li><a href="#shop" data-do="shopByFunction" data-arg="${item}">${findFunction(item).name}</a></li>`).join('')}</ul></div>`;
 
 const cakeOrder = (product) => `
-  <a class="btn wide" href="#cakes" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>
-  <p class="mini">Free delivery and free sparklers, in under ${SETTINGS.cakeMinutes} minutes.</p>`;
+  <a class="btn wide" href="#gifts" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>
+  <p class="mini">Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p>`;
 
 function cartOrder(product) {
   const packs = ['juices', 'shots'].includes(product.cat)

@@ -39,7 +39,7 @@ const Orders = (() => {
     const booked = order.lines.map((line) => line.cake).find((cake) => cake?.when === 'later');
     if (!booked) return order.placedAt;
     const due = new Date(`${booked.date}T${booked.time}:00+01:00`).getTime();
-    return Math.max(order.placedAt, due - SETTINGS.cakeMinutes * MINUTE);
+    return Math.max(order.placedAt, due - SETTINGS.giftMinutes * MINUTE);
   }
 
   function progress(order) {

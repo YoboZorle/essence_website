@@ -12,7 +12,7 @@ Pages.story = {
         <li class="rv"><b>2017</b><p>Chiamaka Oragwu starts Green Essence Healthy Lifestyle in Lagos after noticing how many people around them were unwell.</p></li>
         <li class="rv"><b>2019</b><p>In the press, our founder makes the case for a glass of freshly squeezed juice before every meal.</p></li>
         <li class="rv"><b>2020</b><p>Our third anniversary, marked with the opening of the Green Essence Wellness Centre in Lagos.</p></li>
-        <li class="rv"><b>Today</b><p>Juices, wellness shots, salads, sea moss and spices in Lagos and Abuja, and now cakes made for celebrating.</p></li>
+        <li class="rv"><b>Today</b><p>Juices, wellness shots, salads, sea moss and spices in Lagos and Abuja, and now healthy gifts for celebrating.</p></li>
       </ol></div></section>
     <section class="promise"><div class="wrap">${deliveryCounter()}${freshLine()}</div></section>
     <section class="band values"><div class="wrap">${sectionHead('What we hold on to')}
@@ -43,7 +43,7 @@ Pages.founder = {
   header: 'solid',
   html: () => `
     <section class="founder">
-      <div class="founder-photo">${picture('f_basil', { eager: true })}<small>Founder portrait goes here</small></div>
+      <div class="founder-photo">${picture('founder', { alt: 'Chiamaka Oragwu, founder of Green Essence, laughing with a hand on the chest', eager: true })}</div>
       <div class="founder-text">
         <h1 class="rv">${risingWords('Chiamaka Oragwu')}</h1>
         <p class="lead rv">Founder of ${SETTINGS.name}, and a health and wellness advocate.</p>
@@ -77,7 +77,7 @@ Pages.locations = {
       </article>`,
     ).join('')}
     </div></section>
-    <section class="band zones"><div class="wrap">${sectionHead('Where we deliver', 'Cakes and gift packs are always delivered free.')}
+    <section class="band zones"><div class="wrap">${sectionHead('Where we deliver', 'Healthy Gifts are always delivered free.')}
       ${CITIES.map(
         (city) =>
           `<div class="zone rv"><h3>${city}</h3><ul>${AREAS.filter((area) => area.city === city)

@@ -1,4 +1,5 @@
-/* FastestCakes: pick a cake, choose the occasion, personalise it, add it to the cart. */
+/* Healthy Gifts: pick a cake or gift box, choose the occasion, personalise it, add it to the cart.
+   "cake" in the names below means whichever gift is picked. */
 const CAKE_ORDER = [
   'cupcake-box',
   'carrot-cake',
@@ -15,8 +16,8 @@ const MESSAGE_LENGTH = 46;
 const cake = state.cake;
 let cakeSparkler = null;
 
-Pages.cakes = {
-  title: 'FastestCakes',
+Pages.gifts = {
+  title: 'Healthy Gifts',
   header: 'on-dark',
   html: () => cakePicker() + occasionSection() + cakeForm() + cakeTimeline(),
   start(root) {
@@ -30,16 +31,16 @@ Pages.cakes = {
 /* ---------- 3D row of cakes ---------- */
 const cakePicker = () => `
   <section class="cakes">
-    <div class="cakes-top"><h1>${risingWords('FastestCakes')}</h1>
-      <p>Healthy cakes and wellness packs from ${formatMoney(SETTINGS.cakeFrom)}. Free delivery and free sparklers, in under ${SETTINGS.cakeMinutes} minutes.</p></div>
-    <div id="cakeRow" tabindex="0" role="group" aria-label="Choose a cake or gift">
+    <div class="cakes-top"><h1>${risingWords('Healthy Gifts')}</h1>
+      <p>Healthy cakes and wellness boxes from ${formatMoney(SETTINGS.giftFrom)}. Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p></div>
+    <div id="cakeRow" tabindex="0" role="group" aria-label="Choose a gift">
       ${CAKE_ORDER.map((id) => `<button type="button" class="cake-slide" data-do="pickCake" data-arg="${id}">${picture(`p_${id}`, { alt: findProduct(id).name, eager: true })}</button>`).join('')}
     </div>
     <canvas id="cakeSparks" aria-hidden="true"></canvas>
     <div class="cake-bar">
-      <button type="button" class="ico" data-do="stepCake" data-arg="-1" aria-label="Previous cake">${icon('arrow')}</button>
+      <button type="button" class="ico" data-do="stepCake" data-arg="-1" aria-label="Previous gift">${icon('arrow')}</button>
       <p id="cakeName" aria-live="polite"></p>
-      <button type="button" class="ico" data-do="stepCake" data-arg="1" aria-label="Next cake">${icon('arrow')}</button>
+      <button type="button" class="ico" data-do="stepCake" data-arg="1" aria-label="Next gift">${icon('arrow')}</button>
     </div>
   </section>`;
 
@@ -225,8 +226,8 @@ function cakeTimeProblem() {
   if (!cake.time || cake.time < FIRST_DELIVERY || cake.time > LAST_DELIVERY)
     return 'Choose a time between 9:30am and 7:30pm.';
   const [hour, minute] = cake.time.split(':').map(Number);
-  const tooSoon = cake.date === now.date && hour + minute / 60 < now.hour + SETTINGS.cakeMinutes / 60;
-  return tooSoon ? `That is too soon for today. Allow at least ${SETTINGS.cakeMinutes} minutes.` : '';
+  const tooSoon = cake.date === now.date && hour + minute / 60 < now.hour + SETTINGS.giftMinutes / 60;
+  return tooSoon ? `That is too soon for today. Allow at least ${SETTINGS.giftMinutes} minutes.` : '';
 }
 
 const cakeTimeline = () => `
@@ -234,7 +235,7 @@ const cakeTimeline = () => `
     ${sectionHead('Fifty minutes, start to sparkle')}
     <ol class="race rv">
       <li style="--w:10%"><b>Order</b><span>Choose, write the card, pay.</span></li>
-      <li style="--w:50%"><b>Finish and box</b><span>We dress the cake with fresh fruit.</span></li>
+      <li style="--w:50%"><b>Finish and box</b><span>We finish your gift with fresh fruit and pack it.</span></li>
       <li style="--w:40%"><b>Ride over</b><span>A rider brings it with sparklers in the box.</span></li>
     </ol>
   </div></section>`;

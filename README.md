@@ -1,6 +1,6 @@
 # Green Essence website
 
-Version 8, 26 December 2026.
+Version 9, 28 December 2026.
 
 Plain HTML, CSS and JavaScript. Nothing to install or build: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the
@@ -11,7 +11,7 @@ folder on an https address. Delivery areas and fees are in `js/data/places.js`. 
 
 | Change this | In this file |
 | --- | --- |
-| Business name, WhatsApp number, phone, email, social links, deliveries figure, cake promise, holidays, categories, functions, occasions | `js/data/settings.js` |
+| Business name, WhatsApp number, phone, email, social links, deliveries figure, gift promise, holidays, categories, functions, occasions | `js/data/settings.js` |
 | Products, prices, stock, ingredients | `js/data/products.js` |
 | Stores, opening hours, delivery areas and fees | `js/data/places.js` |
 | Reviews (the demo ones carry a "Sample review" label), number of customers | `js/data/settings.js` |
@@ -42,6 +42,6 @@ The Shop menu and "Everything on the shelf" use `img/m_<category id>.webp` (610 
 
 ## Still samples
 
-Prices (Healthy Stores included), stock, reviews, recipes, hours, addresses, delivery areas and fees, the logo mark, and all photos.
+Prices (Healthy Stores included), stock, reviews, recipes, hours, addresses, delivery areas and fees, the logo mark, and all photos except the founder portrait.
 The photos are stand-ins under the Creative Commons Attribution 2.0 licence, which allows business use as long as the Photo credits page stays.
 Checkout, tracking and the contact form do not reach the shop yet.

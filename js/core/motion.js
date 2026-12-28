@@ -1,5 +1,6 @@
 /* Motion: scroll parallax, reveal on view, tilt, magnetic buttons, sparklers, fly to cart.
-   Everything is transform or opacity, and all of it is off under prefers-reduced-motion. */
+   Everything is transform or opacity, and all of it is off under prefers-reduced-motion,
+   except the delivery count, which only changes its number. */
 const Motion = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -7,6 +8,7 @@ const Motion = (() => {
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   let par = [],
+    countIO = null,
     pins = [],
     ticking = false,
     lastY = 0,
@@ -76,7 +78,49 @@ const Motion = (() => {
       );
       items.forEach((e) => viewIO.observe(e));
     }
+    countIO?.disconnect();
+    $$('[data-count]', root).forEach(countUp);
     tick();
+  }
+
+  /* Counts from 0 to data-count whenever the number comes fully into view. It writes plain text, so it runs the
+     same way in every browser. While a window or the location bar covers the number, it waits and
+     then starts again. */
+  function countUp(element) {
+    if (!('IntersectionObserver' in window)) return;
+    const total = +element.dataset.count;
+    const write = (value) => {
+      element.textContent = `${Math.round(value).toLocaleString('en-NG')}+`;
+    };
+    const covered = () => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return document.elementFromPoint(left + width / 2, top + height / 2) !== element;
+    };
+    element.style.minWidth = `${Math.ceil(element.getBoundingClientRect().width)}px`; // so the line does not move
+    let run = 0; // goes up when the number leaves the screen, which ends a count in progress
+    countIO = new IntersectionObserver(
+      ([entry]) => {
+        const id = ++run;
+        if (!entry.isIntersecting) return write(total);
+        let start = 0;
+        const step = (now) => {
+          if (id !== run || !element.isConnected) return;
+          if (covered()) {
+            start = 0;
+            write(0);
+            requestAnimationFrame(step);
+            return;
+          }
+          start ||= now;
+          const t = clamp((now - start) / 2200);
+          write(total * (1 - (1 - t) ** 3));
+          if (t < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      },
+      { threshold: 0.9 },
+    );
+    countIO.observe(element);
   }
   function pin(el, fn) {
     if (el) {

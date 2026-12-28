@@ -2,7 +2,7 @@
    Each page lives in js/pages and is opened by its #name. */
 const Router = (() => {
   const app = $('#app');
-  const MOVED = { menu: 'shop' }; // old links that now live elsewhere
+  const MOVED = { menu: 'shop', cakes: 'gifts' }; // old links that now live elsewhere
   let sharedPhoto = null; // the photo that grows from a card into the product page
 
   const page = { name: '', id: '' };
@@ -79,7 +79,9 @@ function toggleNav(open = !document.body.classList.contains('nav')) {
 }
 
 const drawArea = () => {
-  $('#areaName').textContent = state.place || state.area || 'Location';
+  const place = state.place || state.area;
+  $('#areaName').textContent = place || 'Location';
+  $('#areaButton').title = place ? `Your location: ${place}` : ''; // the full name, as phones may shorten it
 };
 document.addEventListener('areachange', drawArea);
 document.addEventListener('areasearch', ({ detail: searching }) => {
@@ -99,7 +101,7 @@ Object.assign(Actions, {
 
 /* ---------- Shop menu: opens on hover with a mouse, or with its arrow button ---------- */
 $('#shopMenu').innerHTML = `
-  <div class="shop-menu-head"><p><b>Everything from Green Essence, in one place.</b>From fresh juice and wellness shots to cakes, cleanses and good things for your home and body.</p>
+  <div class="shop-menu-head"><p><b>Everything from Green Essence, in one place.</b>From fresh juice and wellness shots to gifts, cleanses and good things for your home and body.</p>
     <a class="btn lime" href="#shop" data-do="shopByCategory" data-arg="all">Shop All Products</a></div>
   ${categoryShelf()}`;
 
@@ -197,7 +199,7 @@ DeliveryLocation.start();
 
 /* The offer opens on each page load, except where it would interrupt an order.
    The delivery location bar waits until the offer is closed. */
-if (['checkout', 'cakes', 'account', 'track'].includes(Router.current)) {
+if (['checkout', 'gifts', 'account', 'track'].includes(Router.current)) {
   LocationBar.allow();
 } else {
   setTimeout(() => {
