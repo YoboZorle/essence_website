@@ -3,6 +3,9 @@
   background: var(--pale);
   color: var(--leaf);
 }
+.reviews + .reels {
+  padding-top: clamp(30px, 3.6vw, 56px);
+}
 .reels .rail {
   align-items: flex-start;
 }

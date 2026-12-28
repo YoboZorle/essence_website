@@ -33,6 +33,7 @@ const Router = (() => {
     $('#top').classList.remove('up');
     Motion.mount(app);
     start?.(app, page.id);
+    loadAhead(app);
   }
 
   function go() {
@@ -196,6 +197,13 @@ $('#foot').innerHTML = `
   <svg class="foot-word" viewBox="0 0 1000 170" aria-hidden="true">
     <text x="0" y="122" textLength="1000" lengthAdjust="spacingAndGlyphs">green essence</text>
   </svg>`;
+
+/* ---------- typefaces, where font files are blocked ---------- */
+Promise.all(['900 20px Anybody', '400 20px "Reddit Sans"'].map((font) => document.fonts.load(font))).catch(() => {
+  document.head.append(
+    Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/fonts-inside.css' }),
+  );
+});
 
 /* ---------- start ---------- */
 drawCart();

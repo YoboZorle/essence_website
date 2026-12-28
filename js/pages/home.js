@@ -200,7 +200,7 @@ function fitHeroWords() {
   });
 }
 addEventListener('resize', fitHeroWords);
-document.fonts?.ready.then(fitHeroWords);
+document.fonts?.addEventListener('loadingdone', fitHeroWords); // the letters change width when the typeface arrives
 
 /* ---------- deliveries ---------- */
 const promiseSection = () => `
@@ -218,7 +218,7 @@ const needSection = () => `
 
 const needCard = (product) => `
   <article class="need" data-fly>
-    <a href="#p-${product.id}" aria-label="${product.name}">${stockTag(product)}${picture(packOf(product))}</a>
+    <a href="#p-${product.id}" aria-label="${product.name}">${stockTag(product)}${picture(packOf(product), { late: true })}</a>
     <div><h3><a href="#p-${product.id}">${product.name}</a></h3><b>${priceLabel(product)}</b></div>
     ${quickBuy(product)}
   </article>`;
@@ -323,15 +323,11 @@ const popularSection = () => `
   </div></section>`;
 
 /* ---------- reviews, from REVIEWS in js/data/settings.js ---------- */
-const reviewCard = ({ text, name, bought, sample }) => {
-  const product = findProduct(bought);
-  return `
-    <figure class="review">
-      ${sample ? '<em class="tag">Sample review</em>' : ''}
-      <blockquote>${text}</blockquote>
-      <figcaption><a href="#p-${product.id}">${picture(photoOf(product), { shown: 'tiny' })}<span><b>${name}</b>${product.name}</span></a></figcaption>
-    </figure>`;
-};
+const reviewCard = ({ text, name, role }) => `
+  <figure class="review">
+    <blockquote>${escapeHTML(text)}</blockquote>
+    <figcaption><b>${name}</b>${role}</figcaption>
+  </figure>`;
 
 const reviewSection = () => `
   <section class="band reviews"><div class="wrap">

@@ -155,37 +155,36 @@ const REELS = [
   { name: 'a customer', handle: '@greenessence_cookingspices', post: 'C2ZegYLIsxu', cover: 'v_customer' },
 ];
 
-/* DEMO REVIEWS. Each one shows a "Sample review" label on the site.
-   To use a real review, replace the words and the name, and change sample to false. */
+/* Testimonials from real customers, confirmed by Green Essence on 28 December 2026. role is the line under the name. */
 const REVIEWS = [
   {
-    text: 'Restore is my Monday now. It tastes like somebody actually washed and cut the cucumber this morning.',
-    name: 'Customer in Lekki',
-    bought: 'restore',
-    sample: true,
+    text: "Switching to Green Essence completely changed my daily routine. I used to struggle to find products that didn't feel heavy or synthetic, but their formulas are light, clean, and genuinely effective. You can tell real care goes into every ingredient.",
+    name: 'Amaka O.',
+    role: 'Verified Buyer',
   },
   {
-    text: 'I ordered a cake for my sister from outside Nigeria and she sent me the sparkler video before I finished my lunch.',
-    name: 'Customer in London',
-    bought: 'berry-cake',
-    sample: true,
+    text: 'I was skeptical at first, but after three weeks of consistent use, the difference is undeniable. Green Essence delivers on its promises without harsh additives. It has easily become a staple in my home.',
+    name: 'Chinedu K.',
+    role: 'Loyal Customer',
   },
   {
-    text: 'Hibiscus the way we had it at home, without all the sugar. My children finished every bottle.',
-    name: 'Customer in Wuse',
-    bought: 'hibiscus',
-    sample: true,
+    text: 'What drew me to Green Essence was their commitment to sustainability, and what kept me was the quality. Knowing I can support a brand that cares about the environment while getting top-tier results makes every order feel worthwhile.',
+    name: 'Sarah M.',
+    role: 'Eco-Conscious Shopper',
   },
   {
-    text: 'The three-day cleanse came labelled and in order, so I never had to think about what to drink next.',
-    name: 'Customer in Yaba',
-    bought: 'cleanse-3',
-    sample: true,
+    text: 'From browsing the website to unboxing my order, the entire experience with Green Essence was seamless. My package arrived right on time, neatly packed, and the customer support team was so helpful when I had questions about which product to pick.',
+    name: 'Tunde A.',
+    role: 'First-Time Customer',
   },
   {
-    text: 'The office asked for the cupcake box again. That has never happened with anything I bring to work.',
-    name: 'Customer in Maitama',
-    bought: 'cupcake-box',
-    sample: true,
+    text: 'Having sensitive skin means I usually have to test everything cautiously, but Green Essence has been a breath of fresh air. Zero irritation, soothing natural scents, and gentle enough for everyday use. I recommend them to everyone I know.',
+    name: 'Zainab B.',
+    role: 'Verified Buyer',
+  },
+  {
+    text: 'A little goes a very long way with Green Essence. Not only are the products thoughtfully crafted, but they also last much longer than anything else I have tried. Truly worth every kobo.',
+    name: 'David E.',
+    role: 'Repeat Customer',
   },
 ];

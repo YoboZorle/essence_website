@@ -98,6 +98,19 @@
   top: 50%;
   width: clamp(60px, 8vw, 130px);
 }
+/* phones: the fruits swell and sway a little */
+@keyframes breathe {
+  from {
+    scale: 0.95;
+    translate: 0 4px;
+    rotate: -5deg;
+  }
+  to {
+    scale: 1.07;
+    translate: 0 -6px;
+    rotate: 5deg;
+  }
+}
 @keyframes bob {
   from {
     translate: 0 -10px;
@@ -551,9 +564,11 @@ h2 + .store-row {
 }
 
 /* reviews */
+/* the Instagram videos follow on the same colour, so the two sit closer than other sections */
 .reviews {
   background: var(--pale);
   color: var(--leaf);
+  padding-bottom: clamp(20px, 2.4vw, 34px);
 }
 .review {
   flex: 0 0 min(400px, 82vw);
@@ -566,10 +581,6 @@ h2 + .store-row {
   border-radius: var(--r);
   padding: clamp(22px, 2.2vw, 32px);
 }
-.review .tag {
-  position: static;
-  background: var(--pale);
-}
 .review blockquote {
   margin: 0;
   font-size: 20px;
@@ -577,22 +588,6 @@ h2 + .store-row {
 }
 .review figcaption {
   margin-top: auto;
-}
-.review a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  line-height: 1.35;
-}
-.review a:hover span {
-  text-decoration: underline;
-}
-.review img {
-  width: 54px;
-  height: 54px;
-  border-radius: 50%;
-  object-fit: cover;
 }
 .review b {
   display: block;

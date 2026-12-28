@@ -54,13 +54,13 @@ const brandIcon = (name) =>
 const closeButton = (action = 'closeOverlay') =>
   `<button class="ico x" type="button" data-do="${action}" aria-label="Close">${icon('close')}</button>`;
 
-/* Pictures come in up to three widths: img/240, img/480 and the full one in img. The browser takes the smallest that
+/* Pictures come in up to four widths: img/240, img/480, img/800 and the full one in img. The browser takes the smallest that
    still looks sharp, using how wide the picture is shown. tools/small-pictures.py makes the small copies. */
-const SMALL_COPIES = [240, 480];
+const SMALL_COPIES = [240, 480, 800];
 const SHOWN_WIDTH = {
   tiny: '64px',
   normal: '(max-width: 820px) 160px, 306px', // product cards and cut-outs
-  large: '(max-width: 820px) 100vw, 700px',
+  large: '(max-width: 820px) 67vw, 700px', // phones have such dense screens that two thirds of the width looks the same
 };
 
 function pictureSource(name, shown) {
@@ -75,15 +75,43 @@ function pictureSource(name, shown) {
   };
 }
 
-/* shown is a name from SHOWN_WIDTH. eager loads it at once; first also puts it ahead of everything else. */
+/* shown is a name from SHOWN_WIDTH. eager loads it at once; first also puts it ahead of everything else; late lets
+   everything else go first. */
 function picture(
   name,
-  { alt = '', className = '', eager = false, first = false, shown = /^[fgsx]/.test(name) ? 'large' : 'normal' } = {},
+  {
+    alt = '',
+    className = '',
+    eager = false,
+    first = false,
+    late = false,
+    shown = /^[fgsx]/.test(name) ? 'large' : 'normal',
+  } = {},
 ) {
   const [width, height] = PICTURE_SIZES[name];
   const { src, srcset, sizes } = pictureSource(name, shown);
-  const loading = first ? 'fetchpriority="high"' : eager ? '' : 'loading="lazy"';
+  const loading = first ? 'fetchpriority="high"' : eager ? '' : `loading="lazy"${late ? ' fetchpriority="low"' : ''}`;
   return `<img ${loading} ${srcset ? `srcset="${srcset}" sizes="${sizes}"` : ''} src="${src}" alt="${escapeHTML(alt)}" class="${className}" width="${width}" height="${height}" draggable="false" decoding="async">`;
+}
+
+/* Once the page has opened, pictures are fetched a screen and a half before they are scrolled to, so they are there in time */
+let aheadWatcher = null;
+function loadAhead(root) {
+  aheadWatcher?.disconnect();
+  if (!('IntersectionObserver' in window) || navigator.connection?.saveData) return;
+  const watcher = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        target.loading = 'eager';
+        watcher.unobserve(target);
+      }),
+    { rootMargin: '0px 0px 150% 0px' },
+  );
+  aheadWatcher = watcher;
+  const watch = () => $$('img[loading=lazy]', root).forEach((image) => watcher.observe(image));
+  if (document.readyState === 'complete') watch();
+  else addEventListener('load', watch, { once: true });
 }
 
 /* Changes the picture in an <img> that is already on the page */

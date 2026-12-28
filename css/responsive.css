@@ -156,9 +156,13 @@
     max-height: 900px;
     min-height: 600px;
   }
+  /* From the top: the words, the bottle standing on the text, two fruits on each side of it, the juices at the right edge */
+  .hero {
+    --copy: 164px; /* room for the text and buttons at the bottom */
+  }
   .giant {
     flex-direction: column;
-    top: 78px;
+    top: 72px;
     height: auto;
     justify-content: flex-start;
     align-items: center;
@@ -168,34 +172,47 @@
     padding: 0 3vw;
   }
   .glass {
-    height: 47%;
-    bottom: 25%;
+    bottom: var(--copy);
+    height: calc(100% - var(--copy) - 72px - min(25vw, 17svh));
+    max-height: 480px;
+  }
+  .bit {
+    width: clamp(66px, 22vw, 150px);
   }
   .bit img {
-    max-height: 20vh;
+    max-height: 17svh;
+    animation: breathe 3.4s ease-in-out infinite alternate;
+  }
+  .bit:nth-child(2n) img {
+    animation: breathe 4.2s ease-in-out -2s infinite alternate-reverse;
+  }
+  .b0,
+  .b2 {
+    top: auto;
+    bottom: calc(var(--copy) + min(44vw, 25svh));
+  }
+  .b1,
+  .b3 {
+    top: auto;
+    bottom: calc(var(--copy) + 6px);
   }
   .b0 {
-    left: 3%;
-    top: 34%;
-  }
-  .b1 {
-    left: 68%;
-    top: 50%;
-  }
-  .b2 {
-    left: 78%;
-    top: 27%;
+    left: 9%;
   }
   .b3 {
-    left: 8%;
-    top: 56%;
+    left: 5%;
   }
-  .b4 {
-    display: none;
+  .b2 {
+    left: 64%;
+    width: clamp(52px, 17vw, 120px);
   }
+  .b1 {
+    left: 62%;
+    width: clamp(60px, 20vw, 140px);
+  }
+  .b4,
   .b5 {
-    left: 1%;
-    top: 22%;
+    display: none;
   }
   .hero-copy {
     left: var(--g);
@@ -217,10 +234,8 @@
     min-height: 50px;
   }
   .hero-pick {
-    right: 8px;
-    bottom: auto;
-    top: 46%;
-    translate: 0 -30%;
+    right: 10px;
+    bottom: calc(var(--copy) + 6px);
   }
   .hero-pick .btn {
     display: none;
@@ -514,6 +529,10 @@
   .logo {
     min-width: 44px;
     min-height: 44px;
+  }
+  .logo img {
+    width: 46px;
+    height: 46px;
   }
 
   /* account and questions */
@@ -976,12 +995,23 @@
   }
 }
 
-/* small phones: keep the hero words clear of the glass */
-@media (max-width: 400px) and (max-height: 700px) and (orientation: portrait) {
-  .glass {
-    height: 40%;
-    bottom: 36%;
+/* short phones: smaller juice pictures, so they stay below the words */
+@media (max-width: 820px) and (max-height: 640px) and (orientation: portrait) {
+  .hero {
+    min-height: 580px;
   }
+  .swatches {
+    gap: 4px;
+  }
+  .swatches button {
+    width: 40px;
+    height: 42px;
+    border-radius: 12px;
+  }
+}
+
+/* small phones */
+@media (max-width: 400px) and (max-height: 700px) and (orientation: portrait) {
   .hero-copy .row {
     gap: 6px 18px;
     margin-top: 10px;

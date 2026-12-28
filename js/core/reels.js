@@ -47,9 +47,7 @@ const Reels = (() => {
     frame.addEventListener(
       'load',
       () => {
-        if (blocked) return;
-        player.classList.add('ready');
-        done();
+        if (!blocked) done();
       },
       { once: true },
     );
@@ -69,6 +67,13 @@ const Reels = (() => {
       player.classList.remove('ready');
       $('iframe', player)?.remove();
     });
+  });
+
+  /* The player speaks up once it is showing. Until then, or if something stops Instagram, the cover stays. */
+  addEventListener('message', ({ origin, source }) => {
+    if (origin !== 'https://www.instagram.com') return;
+    const frame = $$('.reel-player iframe').find((item) => item.contentWindow === source);
+    frame?.parentElement.classList.add('ready');
   });
 
   /* A click on a cover before its player is ready brings that player in at once, instead of leaving the page */

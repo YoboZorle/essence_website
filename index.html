@@ -13,7 +13,17 @@
       content="Fresh juices, wellness shots, smoothies, salads, sea moss and healthy gifts, delivered or ready for pickup."
     />
     <meta name="theme-color" content="#123d28" />
-    <link rel="stylesheet" href="css/fonts.css" />
+    <!-- Fetched first, so the opening screen fills in quickly. The bottle is the first of HERO_JUICES in settings.js. -->
+    <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/reddit-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      if (/^(#home)?$/.test(location.hash)) {
+        const bottle = Object.assign(document.createElement('link'), { rel: 'preload', as: 'image' });
+        bottle.fetchPriority = 'high';
+        bottle.href = 'img/r_restore.webp';
+        document.head.append(bottle);
+      }
+    </script>
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/layout.css" />
     <link rel="stylesheet" href="css/components.css" />

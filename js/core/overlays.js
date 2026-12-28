@@ -160,7 +160,7 @@ function drawCart() {
 }
 
 const emptyCart = () => `
-  <div class="empty">${picture('c_grapefruit')}<p>Nothing here yet.</p>
+  <div class="empty">${picture('c_grapefruit', { late: true })}<p>Nothing here yet.</p>
   <a class="btn" href="#shop" data-do="followLink">Browse the shop</a></div>`;
 
 function filledCart() {
