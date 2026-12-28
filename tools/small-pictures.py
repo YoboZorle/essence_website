@@ -19,3 +19,11 @@ for source in sorted(FOLDER.glob("*.webp")):
         copy.parent.mkdir(exist_ok=True)
         height = round(picture.height * width / picture.width)
         picture.resize((width, height), Image.LANCZOS).save(copy, quality=72, alpha_quality=85, method=6)
+
+# WhatsApp and social media do not all read .webp, so each product also gets a .jpg for link previews
+share = FOLDER / "share"
+share.mkdir(exist_ok=True)
+for source in sorted(FOLDER.glob("p_*.webp")):
+    picture = Image.open(source).convert("RGB")
+    picture.thumbnail((640, 768), Image.LANCZOS)
+    picture.save(share / f"{source.stem[2:]}.jpg", quality=76, optimize=True, progressive=True)

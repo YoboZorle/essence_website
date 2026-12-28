@@ -24,7 +24,7 @@ Pages.home = {
   start(root) {
     Motion.scene($('.hero', root));
     fitHeroWords();
-    showNeed(findFunction(state.need) ? state.need : 'energy', { animate: false }); // the one they chose last time
+    showNeed(chosenNeed(), { animate: false });
     $$('.rail', root).forEach(Motion.rail);
     Reels.start(root);
     lightSparkler($('#homeCake'), findProduct('berry-cake'));
@@ -187,32 +187,19 @@ function showJuice(index, button) {
     );
 }
 
-/* Sizes the two flavour words to the space that is really there */
-function fitHeroWords() {
-  const box = $('.giant');
-  if (!box) return;
-  const wide = innerWidth > 820;
-  $$('span', box).forEach((word) => {
-    word.style.fontSize = '';
-    const room = box.clientWidth * (wide ? 0.355 : 0.94);
-    const size = parseFloat(getComputedStyle(word).fontSize);
-    word.style.fontSize = `${Math.min((size * room) / word.scrollWidth, innerHeight * (wide ? 0.34 : 0.15))}px`;
-  });
-}
-addEventListener('resize', fitHeroWords);
-document.fonts?.addEventListener('loadingdone', fitHeroWords); // the letters change width when the typeface arrives
-
 /* ---------- deliveries ---------- */
 const promiseSection = () => `
   <section class="promise"><div class="wrap">${deliveryCounter()}</div></section>`;
 
 /* ---------- shop by need: up to four products, then a card that leads to the rest ---------- */
+const chosenNeed = () => (findFunction(state.need) ? state.need : 'energy'); // the one they chose last time
+
 const needSection = () => `
   <section class="band needs">
     <div class="wrap">
       ${sectionHead('Shop by what you need', 'Pick one and see what we make for it.')}
-      ${tabList('What you need', FUNCTIONS, { action: 'showNeed', selected: 'energy', panel: 'needPanel' })}
-      <div id="needPanel" class="need-grid" role="tabpanel"></div>
+      ${tabList('What you need', FUNCTIONS, { action: 'showNeed', selected: chosenNeed(), panel: 'needPanel' })}
+      <div id="needPanel" class="need-grid" role="tabpanel">${needCards(chosenNeed())}</div>
     </div>
   </section>`;
 
@@ -223,18 +210,23 @@ const needCard = (product) => `
     ${quickBuy(product)}
   </article>`;
 
-function showNeed(id, { animate = true } = {}) {
+function needCards(id) {
   const need = findFunction(id);
   const products = PRODUCTS.filter((product) => product.goodFor.includes(id) && !product.cake);
   const shown = [...products].sort((a, b) => Boolean(stockOf(b)) - Boolean(stockOf(a))).slice(0, 4);
-  const panel = $('#needPanel');
   // the last card fills whatever is left of the row on desktop, tablet and phone
   const left = (columns) => columns - (shown.length % columns);
-  selectTab('needPanel', id, animate);
-  panel.innerHTML = `${shown.map(needCard).join('')}
+  return withAddresses(`${shown.map(needCard).join('')}
     <a class="need-all" style="--desktop:${left(5)};--tablet:${left(3)};--phone:${left(2)}" href="#shop" data-do="shopByFunction" data-arg="${id}">
-      <b>${need.name}</b><span>${need.line}</span><i>${products.length > shown.length ? `See all ${products.length}` : 'See them in the shop'} ${icon('arrow')}</i></a>`;
-  if (animate) Motion.enter([...panel.children], 'translateY(40px)');
+      <b>${need.name}</b><span>${need.line}</span><i>${products.length > shown.length ? `See all ${products.length}` : 'See them in the shop'} ${icon('arrow')}</i></a>`);
+}
+
+function showNeed(id, { animate = true } = {}) {
+  const panel = $('#needPanel');
+  selectTab('needPanel', id, animate);
+  if (!animate) return keepAndFill(panel, needCards(id));
+  panel.innerHTML = needCards(id);
+  Motion.enter([...panel.children], 'translateY(40px)');
 }
 
 /* ---------- pinned scene: a bottle fills as you scroll ---------- */

@@ -10,7 +10,6 @@ const radioCard = (group, value, title, text, checked) => `
   <label><input type="radio" name="${group}" value="${value}" ${checked ? 'checked' : ''}><span><b>${title}</b><small>${text}</small></span></label>`;
 
 Pages.checkout = {
-  title: 'Checkout',
   html: () => (state.cart.length ? checkoutForm() : emptyCheckout()),
   start(root) {
     if (!state.cart.length) return;

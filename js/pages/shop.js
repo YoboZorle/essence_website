@@ -17,11 +17,10 @@ const SORTS = {
 };
 
 Pages.shop = {
-  title: 'Shop',
   html: () => `
     <section class="shop-hero">
-      <div class="wrap"><h1 class="rv">${risingWords('The shop')}</h1>
-      <p class="rv">Everything we make, with every ingredient listed, and good things for your home. Delivered to you or ready for pickup.</p></div>
+      <div class="wrap"><h1 class="rv">${risingWords(shopHeading().title)}</h1>
+      <p class="rv" id="shopLine">${shopHeading().line}</p></div>
       ${driftingFruit('c_cucumber-slice', { x: 60, y: 24, size: 'clamp(80px,11vw,170px)', scroll: 24, mouse: 26 })}
       ${driftingFruit('c_apple', { x: 74, y: 34, size: 'clamp(90px,14vw,220px)', scroll: 40, spin: -30, mouse: -34 })}
       ${driftingFruit('c_mint', { x: 87, y: 52, size: 'clamp(80px,12vw,190px)', scroll: 60, mouse: 50 })}
@@ -41,17 +40,21 @@ Pages.shop = {
         <label class="check"><input type="checkbox" id="shopInStock"><span></span>In stock only</label>
       </div>
       <div class="result-bar">
-        <p id="shopCount" role="status"></p>
+        <p id="shopCount" role="status">${plural(visibleProducts().length, 'product')}</p>
         <button type="button" class="txt" id="clearFilters" data-do="clearFilters">Clear filters</button>
         <div class="views" role="group" aria-label="View">
           <button type="button" data-do="setView" data-arg="pictures" aria-label="Pictures">${icon('grid')}<span>Pictures</span></button>
           <button type="button" data-do="setView" data-arg="list" aria-label="List">${icon('list')}<span>List</span></button>
         </div>
       </div>
-      <div id="shopItems"></div>
+      <div id="shopItems">${shopItems()}</div>
     </section>
     <div id="peek" aria-hidden="true"></div>`,
 
+  /* Called when a visitor arrives. id is the category in the address. */
+  arrive(id) {
+    filters.category = id || 'all';
+  },
   start() {
     const listen = (selector, key, read) => {
       $(selector).oninput = (event) => {
@@ -67,10 +70,19 @@ Pages.shop = {
     listen('#shopInStock', 'inStock', (input) => input.checked);
     Motion.scene($('.shop-hero'));
     followWithPhoto($('#shopItems'));
-    drawShop();
+    drawFilters();
     $('.category-tabs [aria-pressed=true]').scrollIntoView({ block: 'nearest', inline: 'center' });
   },
 };
+
+/* The name and one line at the top: the shop, or the category that is open */
+const shopHeading = () =>
+  filters.category === 'all'
+    ? {
+        title: 'The shop',
+        line: 'Everything we make, with every ingredient listed, and good things for your home. Delivered to you or ready for pickup.',
+      }
+    : { title: findCategory(filters.category).name, line: CATEGORY_LINES[filters.category] };
 
 function visibleProducts() {
   const products = (filters.query.trim() ? searchProducts(filters.query) : [...PRODUCTS]).filter(
@@ -88,26 +100,37 @@ function visibleProducts() {
 const hasFunctions = () =>
   PRODUCTS.some(({ cat, goodFor }) => (filters.category === 'all' || cat === filters.category) && goodFor.length);
 
-function drawShop() {
+/* Marks the chosen category, functions and view */
+function drawFilters() {
   $('.filters fieldset').classList.toggle('off', !hasFunctions());
-  const products = visibleProducts();
-  const hotPicksFirst = filters.sort === 'featured';
-  const filtered = filters.category !== 'all' || filters.functions.size || filters.query || filters.inStock;
   $$('.category-tabs button').forEach((tab) => tab.setAttribute('aria-pressed', tab.dataset.arg === filters.category));
   $$('.filters .chip').forEach((chip) => chip.setAttribute('aria-pressed', filters.functions.has(chip.dataset.arg)));
   $$('.views button').forEach((button) => button.setAttribute('aria-pressed', button.dataset.arg === filters.view));
-  $('#shopCount').textContent = plural(products.length, 'product');
-  $('#clearFilters').hidden = !filtered;
+  $('#shopCount').textContent = plural(visibleProducts().length, 'product');
+  $('#clearFilters').hidden = !isFiltered();
   $('#peek').classList.remove('on');
+}
+
+function drawShop() {
+  drawFilters();
+  const { title, line } = shopHeading();
+  if ($('#shopLine').textContent !== line) {
+    $('.shop-hero h1').innerHTML = risingWords(title);
+    $('#shopLine').textContent = line;
+  }
   Motion.flip($('#shopItems'), () => {
-    $('#shopItems').innerHTML = !products.length
-      ? nothingFound()
-      : filters.view === 'list'
-        ? productList(products)
-        : hotPicksFirst && !filtered
-          ? hotPicks(products)
-          : productGrid(products);
+    $('#shopItems').innerHTML = withAddresses(shopItems());
   });
+}
+
+const isFiltered = () =>
+  Boolean(filters.category !== 'all' || filters.functions.size || filters.query || filters.inStock);
+
+function shopItems() {
+  const products = visibleProducts();
+  if (!products.length) return nothingFound();
+  if (filters.view === 'list') return productList(products);
+  return filters.sort === 'featured' && !isFiltered() ? hotPicks(products) : productGrid(products);
 }
 
 const productGrid = (products) => `<div class="grid">${products.map(productCard).join('')}</div>`;
@@ -165,6 +188,8 @@ function followWithPhoto(area) {
   area.addEventListener('pointerleave', () => peek.classList.remove('on'));
 }
 
+const shopRoute = (category) => (category === 'all' ? 'shop' : `shop/${category}`);
+
 function resetFilters(changes = {}) {
   filters.functions.clear();
   Object.assign(filters, { category: 'all', query: '', inStock: false }, changes);
@@ -173,6 +198,7 @@ function resetFilters(changes = {}) {
 Object.assign(Actions, {
   filterCategory(id) {
     filters.category = id;
+    Router.rename(shopRoute(id));
     if (!hasFunctions()) filters.functions.clear();
     drawShop();
   },
@@ -186,6 +212,7 @@ Object.assign(Actions, {
   },
   clearFilters() {
     resetFilters();
+    Router.rename('shop');
     $('#shopSearch').value = '';
     $('#shopInStock').checked = false;
     drawShop();
@@ -193,7 +220,7 @@ Object.assign(Actions, {
   /* These two sit on links to the shop, so they set the filter just before the page opens */
   shopByCategory(id) {
     resetFilters({ category: id });
-    if (Router.current === 'shop') Router.render();
+    if (Router.route === shopRoute(id)) Router.render(); // already there, so only the filters change
   },
   shopByFunction(id) {
     resetFilters();

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Green Essence</title>
+    <meta
+      name="claude:search"
+      content="Public website and online shop for Green Essence Healthy Lifestyle, a health and wellness company in Nigeria founded by Chiamaka Oragwu Elujoba. Visitors browse juices, wellness shots, smoothies, salads, sea moss, alkaline water and spices in one shop, filter by function, have their delivery area found automatically, send a healthy gift, check out for pickup or delivery, track orders, and keep an account with order history and saved addresses. Includes questions and answers. Green and white pages with real food photography and scroll animation. Storefront, juice bar site, gift delivery shop."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Fresh juices, wellness shots, smoothies, salads, sea moss and healthy gifts, delivered or ready for pickup."
+    />
+    <meta name="theme-color" content="#123d28" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="icons/icon-96.png" type="image/png" sizes="96x96" />
+    <link rel="apple-touch-icon" href="icons/app-180.png" />
+    <link rel="manifest" href="site.webmanifest" />
+    <!-- index.html is made from this file by tools/build.js. Edit this one, then run: node tools/build.js -->
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/shop.css" />
+    <link rel="stylesheet" href="css/gifts.css" />
+    <link rel="stylesheet" href="css/company.css" />
+    <link rel="stylesheet" href="css/story.css" />
+    <link rel="stylesheet" href="css/reels.css" />
+    <link rel="stylesheet" href="css/checkout.css" />
+    <link rel="stylesheet" href="css/account.css" />
+    <link rel="stylesheet" href="css/support.css" />
+    <link rel="stylesheet" href="css/overlays.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+  </head>
+  <body>
+    <a class="skip" href="#app" data-do="skipToContent">Skip to content</a>
+
+    <header id="top">
+      <a class="logo" href="#home" aria-label="Green Essence home">
+        <img src="img/mark.webp" alt="" width="240" height="240" />
+      </a>
+      <nav id="nav" aria-label="Main" data-do="closeNav">
+        <div class="nav-shop" id="navShop">
+          <a href="#shop" data-do="shopByCategory" data-arg="all">Shop</a>
+          <button
+            id="shopMenuButton"
+            type="button"
+            data-do="toggleShopMenu"
+            aria-expanded="false"
+            aria-controls="shopMenu"
+            aria-label="Shop categories"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+          <div id="shopMenu"></div>
+        </div>
+        <a href="#gifts">Healthy Gifts</a>
+        <a href="#story">Our story</a>
+        <a href="#founder">Founder</a>
+        <a href="#locations">Stores</a>
+        <a href="#faq">FAQ</a>
+        <a href="#contact">Contact</a>
+        <a href="#track" class="phone-only">Track an order</a>
+        <a href="#account" class="phone-only">My account</a>
+      </nav>
+      <div class="tools">
+        <button id="areaButton" class="pill" type="button" data-do="openAreaPicker">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z" />
+            <circle cx="12" cy="9.5" r="2.5" /></svg
+          ><span id="areaName">Location</span>
+        </button>
+        <button class="ico" type="button" data-do="openSearch" id="searchButton" aria-label="Search">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </button>
+        <a class="ico" href="#account" id="accountLink" aria-label="Log in or sign up" data-do="closeNav"></a>
+        <button class="ico" type="button" data-do="openCart" id="cartButton" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 8h14l-1.2 12H6.2L5 8Z" />
+            <path d="M9 10V6.5a3 3 0 0 1 6 0V10" /></svg
+          ><b id="count" hidden>0</b>
+        </button>
+        <button
+          class="ico burger"
+          type="button"
+          data-do="toggleNav"
+          id="navButton"
+          aria-label="Open navigation"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <i></i><i></i>
+        </button>
+      </div>
+    </header>
+
+    <main id="app" tabindex="-1"></main>
+    <footer id="foot"></footer>
+
+    <!-- Windows above the page -->
+    <div id="shade" data-do="closeOverlay" hidden></div>
+    <aside id="cart" tabindex="-1" role="dialog" aria-modal="true" aria-label="Your cart" inert></aside>
+    <div id="search" tabindex="-1" role="dialog" aria-modal="true" aria-label="Search the shop" inert></div>
+    <div id="modal" tabindex="-1" role="dialog" aria-modal="true" inert></div>
+    <div id="locationBar" role="region" aria-live="polite" aria-label="Delivery location" inert></div>
+    <div id="whatsapp"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <div id="blob" aria-hidden="true"></div>
+    <noscript
+      ><p style="padding: 120px 24px; font: 18px sans-serif">
+        Please turn on JavaScript to use the Green Essence shop.
+      </p></noscript
+    >
+
+    <!-- The opening screen -->
+    <script src="js/boot.js"></script>
+    <!-- Data: edit these to change the business details -->
+    <script src="js/data/settings.js"></script>
+    <script src="js/data/products.js"></script>
+    <script src="js/data/places.js"></script>
+    <script src="js/data/pictures.js"></script>
+    <!-- Shared tools -->
+    <script src="js/core/helpers.js"></script>
+    <script src="js/core/addresses.js"></script>
+    <script src="js/data/faq.js"></script>
+    <script src="js/data/search-info.js"></script>
+    <script src="js/core/store.js"></script>
+    <script src="js/core/records.js"></script>
+    <script src="js/core/orders.js"></script>
+    <script src="js/core/account.js"></script>
+    <script src="js/core/actions.js"></script>
+    <script src="js/core/motion.js"></script>
+    <script src="js/core/components.js"></script>
+    <script src="js/core/overlays.js"></script>
+    <script src="js/core/location.js"></script>
+    <script src="js/core/reels.js"></script>
+    <!-- Pages -->
+    <script src="js/pages/home.js"></script>
+    <script src="js/pages/shop.js"></script>
+    <script src="js/pages/product.js"></script>
+    <script src="js/pages/gifts.js"></script>
+    <script src="js/pages/story.js"></script>
+    <script src="js/pages/company.js"></script>
+    <script src="js/pages/track.js"></script>
+    <script src="js/pages/checkout.js"></script>
+    <script src="js/pages/account.js"></script>
+    <script src="js/pages/faq.js"></script>
+    <script src="js/pages/missing.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

@@ -6,7 +6,6 @@ let afterLogin = ''; // page to go back to, such as checkout
 
 Pages.account = {
   header: 'solid',
-  title: () => (Account.current() ? 'My account' : 'Log in or sign up'),
   html: () => (Account.current() ? dashboard() : entry()),
   start(root) {
     if (Account.current()) drawAccountTab();
@@ -103,7 +102,7 @@ function enterDashboard(message) {
   accountTab = 'overview';
   orderFilter = 'all';
   toast(message);
-  if (next) location.hash = next;
+  if (next) openPage(next);
   else {
     Router.render();
     scrollTo({ top: 0, behavior: 'instant' });

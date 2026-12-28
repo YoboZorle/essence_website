@@ -11,7 +11,6 @@ const PROGRAMME_STEPS = [
 ];
 
 Pages.founder = {
-  title: 'Our founder',
   header: 'solid',
   html: () => `
     <section class="founder">
@@ -45,16 +44,15 @@ Actions.askProgramme = () => {
     contactMessage: 'I would like to know more about the Wellness Healing Programme.\n',
   });
   saveState();
-  location.hash = 'contact';
+  openPage('contact');
 };
 
 Pages.locations = {
-  title: 'Stores',
   html: () => `
     <section class="stores-hero"><div class="wrap two">
       <div class="rv"><h1>${risingWords('Our stores')}</h1><p class="lead">Order ahead and pick up, or have it brought to you anywhere we deliver.</p>
       <button class="btn" type="button" data-do="openAreaPicker">${icon('pin')}Find my area</button></div>
-      <figure class="framed">${picture('x_store', { alt: 'Drawing of a Green Essence juice kiosk with a striped awning', eager: true })}<figcaption>Artist’s impression. Your store photos go here.</figcaption></figure>
+      <figure class="framed">${picture('x_counter', { alt: 'Two bright green chairs at a wooden counter by the window, with potted plants', first: true })}</figure>
     </div></section>
     <section class="band"><div class="wrap store-list">${STORES.map(
       (store, i) => `
@@ -85,13 +83,12 @@ Actions.pickUpFrom = (id) => {
   state.store = id;
   saveState();
   if (!state.cart.length) toast('Pickup store saved. Add something to your cart.');
-  location.hash = state.cart.length ? 'checkout' : 'shop';
+  openPage(state.cart.length ? 'checkout' : 'shop');
 };
 
 const CONTACT_PHONES = STORES.flatMap((store) => store.phones);
 
 Pages.contact = {
-  title: 'Contact',
   header: 'solid',
   html: () => `
     <section class="contact">
@@ -129,7 +126,6 @@ Pages.contact = {
 };
 
 Pages.credits = {
-  title: 'Photo credits',
   html: () => `
     <section class="credits wrap">
       <h1>Photo credits</h1>

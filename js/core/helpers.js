@@ -16,6 +16,41 @@ const findArea = (name) => AREAS.find((area) => area.name === name);
 const photoOf = (product) => `p_${product.id}`;
 const packOf = (product) => product.pack || photoOf(product);
 
+/* Makes a box match some HTML while keeping every element that is already right, so pictures and text do not flicker */
+function keepAndFill(box, html) {
+  const template = document.createElement('template');
+  template.innerHTML = html;
+  matchChildren(box, template.content);
+}
+
+function matchChildren(now, wanted) {
+  const nodes = [...now.childNodes];
+  const wants = [...wanted.childNodes];
+  wants.forEach((want, i) => {
+    const have = nodes[i];
+    if (!have) now.append(want);
+    else if (have.nodeName !== want.nodeName) have.replaceWith(want);
+    else if (have.nodeType !== Node.ELEMENT_NODE) have.data = want.data;
+    else if (!have.isEqualNode(want)) {
+      matchAttributes(have, want);
+      matchChildren(have, want);
+    }
+  });
+  nodes.slice(wants.length).forEach((extra) => extra.remove());
+}
+
+/* style, and the class "on", are set by scripts and stay */
+function matchAttributes(have, want) {
+  const on = have.classList.contains('on');
+  [...have.attributes].forEach(({ name }) => {
+    if (name !== 'style' && !want.hasAttribute(name)) have.removeAttribute(name);
+  });
+  [...want.attributes].forEach(({ name, value }) => {
+    if (name !== 'style' && have.getAttribute(name) !== value) have.setAttribute(name, value);
+  });
+  if (on) have.classList.add('on');
+}
+
 /* ---------- what a product costs and whether it can be bought ---------- */
 const stockOf = (product) => (product.preorder ? 0 : (product.stock ?? Infinity));
 const findOption = (product, id) => product.options?.find((option) => option.id === id) || product.options?.[0];

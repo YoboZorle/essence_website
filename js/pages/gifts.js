@@ -17,7 +17,6 @@ const cake = state.cake;
 let cakeSparkler = null;
 
 Pages.gifts = {
-  title: 'Healthy Gifts',
   header: 'on-dark',
   html: () => cakePicker() + occasionSection() + cakeForm() + cakeTimeline(),
   start(root) {

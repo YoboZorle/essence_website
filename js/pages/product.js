@@ -3,7 +3,6 @@ let choice = { id: '', qty: 1, option: '', note: '' };
 
 Pages.product = {
   header: 'solid',
-  title: (id) => findProduct(id).name,
   html(id) {
     const product = findProduct(id);
     const category = findCategory(product.cat);
@@ -14,7 +13,7 @@ Pages.product = {
           ${['cakes', 'cleanses'].includes(product.cat) ? `<div class="product-pack" data-tilt data-par="-6">${picture(product.pack, { alt: 'What you get', eager: true })}</div>` : ''}
         </div>
         <div class="product-text">
-          <nav class="crumb" aria-label="Breadcrumb"><a href="#shop" data-do="shopByCategory" data-arg="all">Shop</a> / <a href="#shop" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a></nav>
+          <nav class="crumb" aria-label="Breadcrumb"><a href="#shop" data-do="shopByCategory" data-arg="all">Shop</a> / <a href="#shop/${category.id}" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a></nav>
           <h1>${product.name}</h1>
           <p class="lead">${product.text}</p>
           <p class="price"><b id="productPrice">${product.preorder ? 'Price to be confirmed' : formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>

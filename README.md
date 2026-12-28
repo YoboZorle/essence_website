@@ -1,8 +1,8 @@
 # Green Essence website
 
-Version 20, 28 December 2026. Products, prices and product photos come from the Green Essence menu.
+Version 22, 28 December 2026. Products, prices and product photos come from the Green Essence menu.
 
-Plain HTML, CSS and JavaScript. Nothing to install or build: open `index.html`, or upload the whole folder to any web host.
+Plain HTML, CSS and JavaScript. Nothing to install or build to use it: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the
 claude.ai preview, which does not let pages read a location. To test it, open `index.html` in Chrome, or put the
 folder on an https address. Delivery areas and fees are in `js/data/places.js`. Town names for all of Nigeria are in `js/data/nigeria.js`.
@@ -50,9 +50,37 @@ Replace `img/p_<product id>.webp` (800 x 960 works best) and keep the file name.
 
 After adding or replacing any picture, run `python3 tools/small-pictures.py`. It makes the small copies in `img/240`, `img/480` and `img/800` that phones load. It needs Pillow (`pip install pillow`).
 
+## Addresses
+
+Every page has its own address: `/shop`, `/shop/juices`, `/products/restore`, `/gifts`, `/our-story`, `/founder`, `/stores` and so on. They are listed in `js/core/addresses.js`. `/menu` opens the home page exactly at "Everything on the shelf". Old addresses such as `/#shop` still work.
+
+The addresses need a host that serves `shop.html` at `/shop`. `vercel.json` sets this up on Vercel.
+
+## Changing the site
+
+The `.html` files are the fast version that visitors get. They are made from `page.html`, `css/` and `js/`, so do not edit them by hand. Change those files, open `page.html` on a local web server to see the result, then make the fast version again:
+
+```
+npm install --no-save esbuild playwright
+npx playwright install chromium
+node tools/build.js
+```
+
+Upload the whole folder. `node tools/build.js --preview file.html` makes the single file used for the claude.ai preview.
+
+## Google, AI search and link previews
+
+- **Live address:** set `address` in `js/data/settings.js`, such as `https://www.example.com`, then run the build. The sitemap, the addresses Google keeps and the pictures in WhatsApp previews are made from it. While it is empty, those three are missing.
+- Titles and descriptions are in `js/data/search-info.js`.
+- Business facts for search engines (stores, hours, products, prices, questions) are made by `tools/structured-data.js`. Sample prices and customer reviews are left out on purpose.
+- Account, checkout and order tracking are kept out of search results.
+- The icon is `favicon.ico` and `icons/`. The picture for link previews is `icons/share.jpg`, and `img/share/` has one for each product.
+
 ## Speed
 
-Phones load small copies of each picture, pictures further down wait until they are near, the opening bottle and the typefaces are fetched first, and the list of Nigerian towns loads only when someone shares their location. On Vercel, `vercel.json` lets browsers keep pictures and typefaces for a week, so give a changed picture a new name if it must show at once. On another host, turn on compression (gzip or Brotli) and set the same.
+Each page carries the look of the site and its own content, so it shows as soon as that one file arrives. `js/boot.js` fits it to the screen. The script then takes over without redrawing what is already there. All scripts are one small file in `site/`. If it or a picture fails on a weak connection, the page asks for it again.
+
+Phones load small copies of each picture, pictures further down wait until they are near, and the list of Nigerian towns loads only when someone shares their location. On Vercel, `vercel.json` lets browsers keep pictures and typefaces for a week and the script for good.
 
 ## Shop menu pictures
 

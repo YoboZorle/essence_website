@@ -75,7 +75,6 @@ setInterval(() => {
 }, 3000);
 
 Pages.track = {
-  title: 'Track an order',
   html: () => `
     <section class="track wrap">
       <div class="track-form">
@@ -128,6 +127,6 @@ Object.assign(Actions, {
     if (SETTINGS.whatsapp) return window.open(whatsappLink(text), '_blank', 'noopener');
     Object.assign(state.form, { contactTopic: 'An order', contactMessage: `${text}\n` });
     saveState();
-    location.hash = 'contact';
+    openPage('contact');
   },
 });

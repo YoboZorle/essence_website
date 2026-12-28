@@ -19,13 +19,7 @@ const Motion = (() => {
     ticking = false;
     const vh = innerHeight,
       y = scrollY;
-    for (const p of par) {
-      const r = p.host.getBoundingClientRect();
-      if (r.bottom < -300 || r.top > vh + 300) continue;
-      const c = (r.top + r.height / 2 - vh / 2) / vh;
-      p.el.style.setProperty('--py', (c * p.k * 4).toFixed(1) + 'px');
-      if (p.spin) p.el.style.setProperty('--pr', (c * p.spin).toFixed(1) + 'deg');
-    }
+    par.forEach(slideLayer);
     for (const p of pins) {
       const r = p.el.getBoundingClientRect(),
         t = clamp(-r.top / Math.max(1, r.height - vh));
@@ -37,7 +31,7 @@ const Motion = (() => {
     const head = document.getElementById('top');
     head.classList.toggle('solid', y > 8);
     if (Math.abs(y - lastY) > 6) {
-      head.classList.toggle('up', y > lastY && y > 300 && !document.body.classList.contains('nav'));
+      head.classList.toggle('up', y > lastY && y > 300 && !Landing.active && !document.body.classList.contains('nav'));
       lastY = y;
     }
   }
@@ -50,22 +44,17 @@ const Motion = (() => {
   addEventListener('scroll', tick, { passive: true });
   addEventListener('resize', tick);
 
-  function mount(root) {
+  /* first is true when the site opens. What is already on the screen then stays still. */
+  function mount(root, first) {
     stops.forEach((f) => f());
     stops = [];
-    par = calm
-      ? []
-      : $$('[data-par]', root).map((el) => ({
-          el,
-          k: +el.dataset.par,
-          spin: +el.dataset.spin || 0,
-          host: el.closest('section') || el,
-        }));
+    par = calm ? [] : $$('[data-par]', root).map(layerOf);
     pins = [];
     viewIO?.disconnect();
     const items = $$('.rv', root);
     if (calm || !('IntersectionObserver' in window)) items.forEach((e) => e.classList.add('in'));
     else {
+      if (first) items.filter((e) => e.getBoundingClientRect().top < innerHeight).forEach((e) => e.classList.add('in'));
       viewIO = new IntersectionObserver(
         (es) =>
           es.forEach((e) => {

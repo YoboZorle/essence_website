@@ -2,44 +2,64 @@
    Each page lives in js/pages and is opened by its #name. */
 const Router = (() => {
   const app = $('#app');
-  const MOVED = { menu: 'shop', cakes: 'gifts' }; // old links that now live elsewhere
   let sharedPhoto = null; // the photo that grows from a card into the product page
 
-  const page = { name: '', id: '' };
+  const page = { route: '', name: '', id: '' };
 
   function read() {
-    const hash = location.hash.slice(1) || 'home';
-    const name = MOVED[hash] || hash;
-    if (name.startsWith('p-') && findProduct(name.slice(2))) return { name: 'product', id: name.slice(2) };
-    return { name: Pages[name] && name !== 'product' ? name : 'home', id: '' };
+    const route = routeOf(location);
+    if (route === 'menu') return { route, name: 'home', id: '' };
+    if (route.startsWith('p-')) return { route, name: 'product', id: route.slice(2) };
+    const [name, id = ''] = route.split('/');
+    return { route, name, id };
   }
 
-  function render() {
+  /* The title, and the address that a phone shares */
+  function describe() {
+    document.title = pageInfo(page.route).title;
+    if (!HOSTED || page.route === 'missing') return;
+    const canonical = $('link[rel=canonical]') || document.createElement('link');
+    Object.assign(canonical, { rel: 'canonical', href: siteAddress() + linkTo(page.route) });
+    document.head.append(canonical);
+  }
+
+  /* first is true when the site opens: the opening screen that is already showing stays, and the rest is added to it */
+  function render({ first = false } = {}) {
     Object.assign(page, read());
-    const { title, header, html, start } = Pages[page.name];
-    app.innerHTML = html(page.id);
+    const { header, html, start } = Pages[page.name];
+    const content = withAddresses(html(page.id));
+    if (first) keepAndFill(app, content);
+    else app.innerHTML = content;
     app.dataset.page = page.name;
     document.body.toggleAttribute('data-hide-whatsapp', page.name === 'checkout');
     document.body.classList.toggle('dark-top', header === 'on-dark');
     document.body.classList.toggle('solid-top', header === 'solid');
-    const heading = typeof title === 'function' ? title(page.id) : title;
-    document.title = heading ? `${heading} | Green Essence` : 'Green Essence';
+    describe();
     $$('#nav a').forEach((link) => {
-      if (link.hash === `#${page.name}`) link.setAttribute('aria-current', 'page');
+      if (routeOf(link) === page.name) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
     toggleNav(false);
     toggleShopMenu(false);
     $('#top').classList.remove('up');
-    Motion.mount(app);
+    Motion.mount(app, first);
     start?.(app, page.id);
     loadAhead(app);
   }
 
+  /* To the top of the page, or for the menu link to the shelf */
+  function settle(behavior = 'instant') {
+    Landing.stop();
+    if (page.route === 'menu') Landing.start('.shelf-band .head-link');
+    else scrollTo({ top: 0, behavior });
+  }
+
   function go() {
     const swap = () => {
+      const { name, id } = read();
+      Pages[name].arrive?.(id);
       render();
-      scrollTo({ top: 0, behavior: 'instant' });
+      settle();
       app.focus({ preventScroll: true });
     };
     if (Motion.calm || !document.startViewTransition || document.hidden) return swap();
@@ -58,27 +78,81 @@ const Router = (() => {
     });
   }
 
-  addEventListener('hashchange', go);
+  /* Opens a page by its short name */
+  function open(route) {
+    if (route === page.route) return settle(Motion.behavior);
+    if (!HOSTED) location.hash = route;
+    else {
+      history.pushState(null, '', linkTo(route));
+      go();
+    }
+  }
+
+  /* Changes the address without opening anything, for a filter that the visitor picks on the page */
+  function rename(route) {
+    try {
+      history.replaceState(null, '', linkTo(route));
+    } catch {
+      return; // the claude.ai preview does not allow it
+    }
+    Object.assign(page, read());
+    describe();
+  }
+
+  /* Links open inside the page, without a new load. New tabs, other sites and files work as usual. */
+  function follow(event) {
+    const link = event.target.closest('a[href]');
+    const special =
+      event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+    if (!link || special || link.target || link.origin !== location.origin) return;
+    const route = routeOf(link);
+    if (route === 'missing') return;
+    event.preventDefault();
+    open(route);
+  }
+
+  /* The first page. An old address such as /#shop becomes /shop. */
+  function begin() {
+    if (HOSTED && knownRoute(location.hash.slice(1))) history.replaceState(null, '', linkTo(routeOf(location)));
+    const { name, id } = read();
+    Pages[name].arrive?.(id);
+    render({ first: true });
+    if (page.route !== 'menu') return;
+    if (HOSTED) Landing.settle();
+    else settle();
+  }
+
+  addEventListener(HOSTED ? 'popstate' : 'hashchange', go);
+  if (HOSTED) document.addEventListener('click', follow);
   document.addEventListener('click', (event) => {
-    const link = event.target.closest('.card a[href^="#p-"]');
-    if (link) sharedPhoto = $('.photo', link.closest('.card'));
+    const link = event.target.closest('.card a[href]');
+    if (link && routeOf(link).startsWith('p-')) sharedPhoto = $('.photo', link.closest('.card'));
   });
 
   /* Pointing at or touching a product fetches its large photo, so its page opens complete */
   const warm = ({ target }) => {
-    const id = target.closest?.('a[href^="#p-"]')?.hash.slice(3);
-    if (id && findProduct(id)) warmPicture(photoOf(findProduct(id)), 'large');
+    const link = target.closest?.('a[href]');
+    const id = link && link.origin === location.origin && routeOf(link).startsWith('p-') && routeOf(link).slice(2);
+    if (id) warmPicture(photoOf(findProduct(id)), 'large');
   };
   document.addEventListener('pointerover', warm, { passive: true });
   document.addEventListener('touchstart', warm, { passive: true });
 
   return {
+    begin,
+    open,
     render,
+    rename,
+    get route() {
+      return page.route;
+    },
     get current() {
       return page.name;
     },
   };
 })();
+
+const openPage = Router.open;
 
 /* ---------- header ---------- */
 function toggleNav(open = !document.body.classList.contains('nav')) {
@@ -109,10 +183,13 @@ Object.assign(Actions, {
 });
 
 /* ---------- Shop menu: opens on hover with a mouse, or with its arrow button ---------- */
-$('#shopMenu').innerHTML = `
+keepAndFill(
+  $('#shopMenu'),
+  withAddresses(`
   <div class="shop-menu-head"><p><b>Everything from Green Essence, in one place.</b>From fresh juice, smoothies and wellness shots to gifts, cleanses and good things for your home.</p>
     <a class="btn lime" href="#shop" data-do="shopByCategory" data-arg="all">Shop All Products</a></div>
-  ${categoryShelf()}`;
+  ${categoryShelf()}`),
+);
 
 function toggleShopMenu(open = !$('#navShop').classList.contains('open')) {
   $('#navShop').classList.toggle('open', open);
@@ -185,18 +262,21 @@ addEventListener(
 );
 
 /* ---------- footer ---------- */
-$('#foot').innerHTML = `
+keepAndFill(
+  $('#foot'),
+  withAddresses(`
   <div class="wrap">
     <div class="foot-grid">
       <div><p class="foot-line">Something fresh, whenever you are ready.</p><a class="btn alt" href="#shop">Start an order ${icon('arrow')}</a>${socialLinks()}</div>
-      <nav aria-label="Shop links"><b>Shop</b>${CATEGORIES.map((category) => `<a href="#shop" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a>`).join('')}</nav>
+      <nav aria-label="Shop links"><b>Shop</b>${CATEGORIES.map((category) => `<a href="#shop/${category.id}" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a>`).join('')}</nav>
       <nav aria-label="Company links"><b>Green Essence</b>
         <a href="#account">My account</a><a href="#track">Track an order</a><a href="#faq">FAQ</a><a href="#story">Our story</a><a href="#founder">Founder</a><a href="#locations">Stores</a><a href="#contact">Contact</a><a href="#credits">Photo credits</a></nav>
     </div>
   </div>
   <svg class="foot-word" viewBox="0 0 1000 170" aria-hidden="true">
     <text x="0" y="122" textLength="1000" lengthAdjust="spacingAndGlyphs">green essence</text>
-  </svg>`;
+  </svg>`),
+);
 
 /* ---------- typefaces, where font files are blocked ---------- */
 Promise.all(['900 20px Anybody', '400 20px "Reddit Sans"'].map((font) => document.fonts.load(font))).catch(() => {
@@ -206,10 +286,12 @@ Promise.all(['900 20px Anybody', '400 20px "Reddit Sans"'].map((font) => documen
 });
 
 /* ---------- start ---------- */
+if (HOSTED)
+  $$('#top a[href^="#"]').forEach((link) => link.setAttribute('href', linkTo(knownRoute(link.hash.slice(1)))));
 drawCart();
 drawArea();
 drawAccountLink();
-Router.render();
+Router.begin();
 document.documentElement.classList.add('ready');
 DeliveryLocation.start();
 
@@ -219,7 +301,8 @@ if (['checkout', 'gifts', 'account', 'track'].includes(Router.current)) {
   LocationBar.allow();
 } else {
   setTimeout(() => {
-    if (!Overlay.isOpen()) openOffer();
+    if (!Overlay.isOpen() && Router.route !== 'menu') openOffer(); // the menu link goes straight to the menu
     LocationBar.allow();
   }, 1400);
 }
+FirstScreen.done();

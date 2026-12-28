@@ -160,7 +160,7 @@ const PICTURE_SIZES = {
   'r_vegetable-salad': [458, 386],
   'r_weight-gain-smoothie': [249, 900],
   'r_wheatgrass-shot': [486, 900],
-  x_store: [1200, 671],
+  x_counter: [1200, 1200], // stock photo from Pexels (Mikhail Nilov), not a Green Essence store
 };
 
 /* Photos by other people (fruit, gifts and backgrounds), all under the Creative Commons Attribution 2.0 licence

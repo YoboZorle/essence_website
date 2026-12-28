@@ -17,7 +17,6 @@ const valuesLine = (hidden) =>
   `<ul ${hidden ? 'aria-hidden="true"' : 'aria-label="Our core values"'}>${CORE_VALUES.map((value) => `<li>${value}</li><li class="sign" aria-hidden="true">${icon('leaf')}</li>`).join('')}</ul>`;
 
 Pages.story = {
-  title: 'Our story',
   html: () => `
     <section class="story-open"><div class="wrap">
       <div class="story-text"><h1 class="rv">${risingWords('Health begins at the root')}</h1>

@@ -134,7 +134,7 @@ const sectionHead = (title, text = '') =>
 const categoryShelf = () => `
   <div class="shelf">${CATEGORIES.map(
     ({ id, name }) => `
-    <a href="#shop" data-do="shopByCategory" data-arg="${id}">${picture(`m_${id}`)}<span>${name} ${icon('arrow')}</span></a>`,
+    <a href="#shop/${id}" data-do="shopByCategory" data-arg="${id}">${picture(`m_${id}`)}<span>${name} ${icon('arrow')}</span></a>`,
   ).join('')}</div>`;
 
 /* A cut-out that drifts with scrolling and the mouse */
@@ -160,7 +160,7 @@ const quickBuy = (product) =>
 const productCard = (product) => `
   <article class="card ${stockOf(product) || product.preorder ? '' : 'gone'}" data-key="${product.id}" data-fly>
     <a class="pic" href="#p-${product.id}" data-tilt aria-label="${product.name}">
-      ${stockTag(product)}${picture(photoOf(product), { className: 'photo' })}
+      ${stockTag(product)}${picture(photoOf(product), { alt: product.name, className: 'photo' })}
       ${product.pack ? `<span class="pack tone-${findCategory(product.cat).tone}" aria-hidden="true">${picture(product.pack)}</span>` : ''}
     </a>
     <div class="cap">

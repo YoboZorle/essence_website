@@ -61,7 +61,7 @@ cite {
   margin-top: 26px;
 }
 .stores-hero .framed img {
-  object-fit: contain;
+  aspect-ratio: 5/4;
   transform: none;
   scale: 1;
 }

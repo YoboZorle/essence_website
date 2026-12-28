@@ -3,7 +3,6 @@ const faqItem = ({ question, answer }) => `
   <details class="question"><summary>${question}${icon('plus')}</summary><div><p>${answer}</p></div></details>`;
 
 Pages.faq = {
-  title: 'Questions and answers',
   html: () => `
     <section class="faq-hero"><div class="wrap">
       <h1>${risingWords('Questions, answered')}</h1>

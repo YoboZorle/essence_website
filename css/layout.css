@@ -281,6 +281,9 @@
   transform: rotate(-45deg);
 }
 
+#foot:empty {
+  display: none;
+}
 #foot {
   background: var(--leaf);
   color: #fff;
