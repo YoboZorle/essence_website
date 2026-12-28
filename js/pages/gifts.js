@@ -9,9 +9,9 @@ const CAKE_ORDER = [
   'bento-pack',
   'wellness-box',
 ];
-const CAKE_EXTRAS = ['green-reset', 'zobo-glow', 'ginger-fire', 'moss-original'];
-const FIRST_DELIVERY = '09:30';
-const LAST_DELIVERY = '19:30';
+const CAKE_EXTRAS = ['restore', 'hibiscus', 'ginger-shot', 'strawberry-smoothie'];
+/* Gifts go out while the stores are open */
+const { open: OPENS, close: CLOSES } = STORES[0];
 const MESSAGE_LENGTH = 46;
 const cake = state.cake;
 let cakeSparkler = null;
@@ -143,7 +143,7 @@ const cakeForm = () => `
         <div class="seg"><button type="button" data-do="cakeWhen" data-arg="asap">As soon as possible</button><button type="button" data-do="cakeWhen" data-arg="later">Pick a day</button></div>
         <div class="f2" id="cakeLater">
           <div><label for="cakeDate">Day</label><input id="cakeDate" data-cake="date" type="date"></div>
-          <div><label for="cakeTime">Time</label><input id="cakeTime" data-cake="time" type="time" min="${FIRST_DELIVERY}" max="${LAST_DELIVERY}"></div>
+          <div><label for="cakeTime">Time</label><input id="cakeTime" data-cake="time" type="time" min="${clockTime(OPENS)}" max="${clockTime(CLOSES)}"></div>
         </div>
       </fieldset>
       <fieldset><legend>Add something healthy</legend>
@@ -169,7 +169,8 @@ const cakeForm = () => `
   </div></section>`;
 
 function startCakeForm(root) {
-  if (!cake.date || cake.date < dateFromToday(0)) cake.date = dateFromToday(1);
+  if (!cake.date || cake.date < dateFromToday(0) || !isWorkingDay(cake.date))
+    cake.date = dateFromToday(daysUntilWork(1));
   $('#cakeDate').min = dateFromToday(0);
   $$('[data-cake]', root).forEach((input) => {
     input.value = cake[input.dataset.cake];
@@ -217,16 +218,19 @@ function drawCake() {
 /* Returns what is wrong with the delivery time, or an empty string */
 function cakeTimeProblem() {
   const now = nigeriaNow();
+  const giftHours = SETTINGS.giftMinutes / 60;
   if (cake.when === 'asap') {
-    return STORES.some(isOpen)
+    const inTime = now.hour >= OPENS && now.hour + giftHours <= CLOSES;
+    return isWorkingDay(now.date) && inTime
       ? ''
-      : `We are closed right now. Choose “Pick a day” and we will deliver from ${formatHour(STORES[0].open)}.`;
+      : `We cannot send a gift right now. Choose “Pick a day”. We are open ${openingHours(STORES[0])}.`;
   }
   if (!cake.date || cake.date < now.date) return 'Choose a day from today onwards.';
-  if (!cake.time || cake.time < FIRST_DELIVERY || cake.time > LAST_DELIVERY)
-    return 'Choose a time between 9:30am and 7:30pm.';
+  if (!isWorkingDay(cake.date)) return `We are closed on that day. We are open ${openingHours(STORES[0])}.`;
+  if (!cake.time || cake.time < clockTime(OPENS) || cake.time > clockTime(CLOSES))
+    return `Choose a time between ${formatHour(OPENS)} and ${formatHour(CLOSES)}.`;
   const [hour, minute] = cake.time.split(':').map(Number);
-  const tooSoon = cake.date === now.date && hour + minute / 60 < now.hour + SETTINGS.giftMinutes / 60;
+  const tooSoon = cake.date === now.date && hour + minute / 60 < now.hour + giftHours;
   return tooSoon ? `That is too soon for today. Allow at least ${SETTINGS.giftMinutes} minutes.` : '';
 }
 

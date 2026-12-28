@@ -1,23 +1,28 @@
-/* Stores and delivery areas. Addresses, hours, fees and the list of areas are samples until confirmed.
-   lat and lng mark the middle of each place. They are used on the customer's own device to find the nearest one. */
+/* Stores, opening hours and delivery areas. Hours are on the 24-hour clock. Fees and the list of areas are samples until
+   confirmed. lat and lng mark the middle of each area. They are used on the customer's own device to find the nearest one. */
 const STORES = [
   {
     id: 'lagos',
     city: 'Lagos',
     name: 'Green Essence Lagos',
-    address: 'Street address to be added',
-    open: 9,
-    close: 20,
+    address: 'Horizon 2 Estate (Horizon Court), Ikate, Elegushi, Lekki, Lagos',
+    phones: ['0903 662 0019', '0816 645 3187'], // calls and WhatsApp
+    open: 8,
+    close: 18,
   },
   {
     id: 'abuja',
     city: 'Abuja',
-    name: 'Green Essence Wuse',
-    address: 'Wuse, Abuja. Street address to be added',
-    open: 9,
-    close: 20,
+    name: 'Green Essence Abuja',
+    address: '23 Lingu Crescent, off Aminu Kano Crescent, Wuse 2, Abuja 904101',
+    phones: [], // to be added
+    open: 8,
+    close: 18,
   },
 ];
+
+const CLOSED_DAYS = [0]; // days of the week, 0 is Sunday
+const OPEN_DAYS_TEXT = 'Monday to Saturday';
 
 /* How far from the middle of an area we still count someone as being in it */
 const DELIVERY_RADIUS_KM = 9;

@@ -101,7 +101,7 @@ Pages.track = {
 };
 
 const trackPlaceholder = () =>
-  `<div class="track-photo">${picture('f_pour', { alt: 'Green juice being poured into a glass', eager: true })}</div>`;
+  `<div class="track-photo">${picture('g_table', { alt: 'Green Essence juices standing together on a table', eager: true })}</div>`;
 
 function showTrackedOrder() {
   const order = Orders.find($('#trackNumber').value, $('#trackPhone').value);
@@ -115,8 +115,8 @@ Object.assign(Actions, {
   /* Puts back everything that is still in stock, at today's price */
   orderAgain(number) {
     const lines = knownLines(Orders.get(number));
-    const added = lines.filter(({ id, qty, pack, extras, cake }) =>
-      Cart.add(id, { qty, pack, extras, cake: cake && { ...cake, when: 'asap' } }),
+    const added = lines.filter(({ id, qty, option, note, extras, cake }) =>
+      Cart.add(id, { qty, option, note, extras: extras.filter(findProduct), cake: cake && { ...cake, when: 'asap' } }),
     );
     drawCart();
     if (!added.length) return toast('Those are sold out today');

@@ -1,4 +1,4 @@
-/* Every button names what it does: <button data-do="addToCart" data-arg="green-reset">.
+/* Every button names what it does: <button data-do="addToCart" data-arg="restore">.
    Several actions can be listed with spaces. Each receives data-arg, the element and the click. */
 const Actions = {};
 

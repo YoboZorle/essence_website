@@ -63,6 +63,14 @@ const Router = (() => {
     if (link) sharedPhoto = $('.photo', link.closest('.card'));
   });
 
+  /* Pointing at or touching a product fetches its large photo, so its page opens complete */
+  const warm = ({ target }) => {
+    const id = target.closest?.('a[href^="#p-"]')?.hash.slice(3);
+    if (id && findProduct(id)) warmPicture(photoOf(findProduct(id)), 'large');
+  };
+  document.addEventListener('pointerover', warm, { passive: true });
+  document.addEventListener('touchstart', warm, { passive: true });
+
   return {
     render,
     get current() {
@@ -101,7 +109,7 @@ Object.assign(Actions, {
 
 /* ---------- Shop menu: opens on hover with a mouse, or with its arrow button ---------- */
 $('#shopMenu').innerHTML = `
-  <div class="shop-menu-head"><p><b>Everything from Green Essence, in one place.</b>From fresh juice and wellness shots to gifts, cleanses and good things for your home and body.</p>
+  <div class="shop-menu-head"><p><b>Everything from Green Essence, in one place.</b>From fresh juice, smoothies and wellness shots to gifts, cleanses and good things for your home.</p>
     <a class="btn lime" href="#shop" data-do="shopByCategory" data-arg="all">Shop All Products</a></div>
   ${categoryShelf()}`;
 

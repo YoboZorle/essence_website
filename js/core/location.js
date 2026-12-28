@@ -30,6 +30,20 @@ const DeliveryLocation = (() => {
   const nearestAreas = (point) =>
     AREAS.map((area) => ({ area, km: distanceKm(point, area) })).sort((a, b) => a.km - b.km);
 
+  /* The long list of towns is fetched only when someone shares their location */
+  let towns = null;
+  const loadTowns = () =>
+    (towns ||= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = 'js/data/nigeria.js';
+      script.onload = resolve;
+      script.onerror = () => {
+        towns = null;
+        reject(new Error('Could not load the list of towns'));
+      };
+      document.head.append(script);
+    }));
+
   /* The nearest named place, such as { name: 'Maryland', region: 'Lagos' }, or null outside Nigeria */
   function placeAt(point) {
     let best = null;
@@ -81,9 +95,13 @@ const DeliveryLocation = (() => {
     const point = await readPosition(options);
     const nearest = nearestAreas(point);
     const { area, km } = nearest[0];
+    const place = await loadTowns().then(
+      () => placeAt(point),
+      () => null,
+    );
     return {
       point,
-      place: placeAt(point),
+      place,
       area,
       km,
       nearest: nearest.slice(0, 3).map((item) => item.area),

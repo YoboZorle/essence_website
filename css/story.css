@@ -1,0 +1,209 @@
+/* Our story */
+.story-open {
+  background: var(--lime);
+  color: var(--leaf);
+  overflow: clip;
+  padding-block: clamp(104px, 8vw, 124px) clamp(28px, 4vw, 56px);
+}
+.story-open .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 32px clamp(20px, 3vw, 50px);
+  align-items: center;
+}
+.story-open h1 {
+  font-size: clamp(44px, 7vw, 116px);
+  font-weight: 900;
+}
+/* photos that move at their own speed while the page scrolls, set in Motion */
+.slides {
+  transform: translateY(calc(var(--py, 0px) * var(--slide, 1)));
+  will-change: transform;
+}
+/* the photo always fits on the first screen, and never shows wider than it can stay sharp */
+.story-open img {
+  width: auto;
+  height: clamp(420px, calc(100svh - 180px), 860px);
+  max-width: 44vw;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border-radius: calc(var(--r) * 1.4);
+}
+
+/* text beside two photos of one size */
+.story-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(14px, 1.8vw, 28px);
+  align-items: center;
+}
+.story-text {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding-right: clamp(0px, 3vw, 50px);
+}
+.photos-first {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.1fr);
+}
+.story-row figure {
+  align-self: start;
+}
+.photos-first .story-text {
+  padding: 0 0 0 clamp(0px, 3vw, 50px);
+}
+.story-text h2 {
+  font-size: clamp(34px, 4.1vw, 62px);
+}
+.story-text p {
+  font-size: clamp(18px, 1.4vw, 21px);
+}
+.story-row .photo {
+  aspect-ratio: 4/5;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.story-row figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--ease);
+}
+.story-row figcaption {
+  font: 750 clamp(16px, 1.4vw, 20px)/1.2 var(--head);
+  margin-top: 14px;
+}
+
+/* reasons to buy, beside the photos */
+.why {
+  display: grid;
+  gap: 18px;
+  margin-block: 8px;
+}
+.why h3 {
+  font-size: clamp(20px, 1.7vw, 25px);
+  margin-bottom: 4px;
+}
+
+/* vision and mission side by side, then the values passing by */
+/* --edge lines the text up with the rest of the page on very wide screens */
+.aims {
+  --edge: max(var(--g), calc((100vw - 1400px) / 2 + var(--g)));
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.aims article {
+  background: var(--c);
+  color: var(--i);
+  padding: clamp(48px, 7vw, 110px) var(--edge);
+}
+.aims h2 {
+  font-size: clamp(34px, 4.6vw, 68px);
+}
+.aims p {
+  font-size: clamp(19px, 1.7vw, 25px);
+  line-height: 1.4;
+  margin-top: 20px;
+  max-width: 24em;
+}
+.aims .tone-leaf p {
+  color: var(--white);
+}
+.values-line {
+  background: var(--lime);
+  color: var(--leaf);
+  overflow: hidden;
+  padding-block: clamp(20px, 2.4vw, 34px);
+}
+.values-line > div {
+  display: flex;
+  width: max-content;
+  animation: values-pass 26s linear infinite;
+}
+.values-line:hover > div {
+  animation-play-state: paused;
+}
+.values-line ul {
+  display: flex;
+  flex: none;
+  min-width: 100vw;
+  justify-content: space-around;
+}
+.values-line li {
+  font: 900 clamp(34px, 5vw, 76px)/1 var(--head);
+  white-space: nowrap;
+  padding-inline: clamp(18px, 2.4vw, 40px);
+}
+.values-line li {
+  display: flex;
+  align-items: center;
+}
+.values-line .sign {
+  padding-inline: 0;
+}
+.values-line .sign svg {
+  width: 0.8em;
+  height: 0.8em;
+  color: var(--green);
+}
+@keyframes values-pass {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.story-founder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(28px, 6vw, 100px);
+  align-items: center;
+}
+.story-founder img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 42% 0;
+  border-radius: var(--r);
+}
+.story-founder p {
+  font-size: clamp(18px, 1.5vw, 22px);
+  margin-block: 20px 28px;
+  max-width: 26em;
+}
+
+@media (max-width: 1000px) {
+  .story-row,
+  .photos-first {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .story-row .story-text {
+    grid-column: 1/-1;
+    padding: 0 0 30px;
+  }
+  .photos-first .story-text {
+    order: -1;
+  }
+}
+@media (max-width: 820px) {
+  .story-open .wrap,
+  .aims,
+  .story-founder {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .story-open img {
+    width: 100%;
+    height: auto;
+    max-width: none;
+  }
+  .slides {
+    --slide: 0.45; /* gentler on phones, where the photos sit close to the text */
+  }
+  .story-row {
+    gap: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .values-line > div {
+    animation: none;
+  }
+}

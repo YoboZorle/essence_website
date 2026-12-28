@@ -77,7 +77,7 @@ function visibleProducts() {
     (product) =>
       (filters.category === 'all' || product.cat === filters.category) &&
       [...filters.functions].every((id) => product.goodFor.includes(id)) &&
-      (!filters.inStock || product.stock > 0),
+      (!filters.inStock || stockOf(product) > 0),
   );
   const compare = SORTS[filters.sort][1];
   if (compare) return products.sort(compare);
@@ -136,9 +136,9 @@ const productList = (products) =>
     .join('');
 
 const productRow = (product) => `
-  <li class="${product.stock ? '' : 'gone'}" data-peek="${photoOf(product)}" data-key="${product.id}" data-fly>
-    <a href="#p-${product.id}"><span class="thumb">${picture(photoOf(product))}</span><span class="row-name"><b>${product.name}</b><small>${product.cat === 'stores' ? product.text : product.made.join(', ')}</small></span></a>
-    <span class="row-price">${product.stock ? formatMoney(product.price) : 'Sold out'}</span>${quickBuy(product)}
+  <li class="${stockOf(product) || product.preorder ? '' : 'gone'}" data-peek="${photoOf(product)}" data-key="${product.id}" data-fly>
+    <a href="#p-${product.id}"><span class="thumb">${picture(photoOf(product))}</span><span class="row-name"><b>${product.name}</b><small>${product.made.length ? product.made.join(', ') : product.text}</small></span></a>
+    <span class="row-price">${stockOf(product) || product.preorder ? priceLabel(product) : 'Sold out'}</span>${quickBuy(product)}
   </li>`;
 
 /* In list view, a photo of the product under the mouse follows the pointer */

@@ -1,4 +1,4 @@
-/* deliveries and the fresh promise: one quiet line of text */
+/* deliveries: one quiet line of text */
 .promise {
   color: var(--soft);
   background: #fff;
@@ -9,13 +9,6 @@
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 8px 40px;
-}
-.promise .fresh {
-  margin-top: 0;
-}
-.fresh {
-  margin-top: 16px;
-  color: var(--soft);
 }
 .counter b {
   display: inline-block;
@@ -177,9 +170,6 @@ svg.brand {
 }
 .question[open]::details-content {
   height: auto;
-}
-.meet .row {
-  margin-top: 0;
 }
 .contact dd .txt {
   min-height: 36px;

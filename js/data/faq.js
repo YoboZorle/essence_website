@@ -17,8 +17,9 @@ const FAQ = [
       },
       { question: 'How can I pay?', answer: 'Checkout offers card, bank transfer and USSD.' },
       {
-        question: 'Can I get a better price for buying more?',
-        answer: `Yes. Juices and wellness shots cost ${SETTINGS.packDiscount * 100}% less when you choose a pack of ${SETTINGS.packSize}.`,
+        question: 'Can you make a juice just for me?',
+        answer:
+          'Yes. Choose <a href="#p-special-order">Special Order Juice</a> and tell us which fruits you would like. We press it for you.',
       },
     ],
   },
@@ -37,6 +38,10 @@ const FAQ = [
           'Open <a href="#track">Track an order</a> and enter your order number with the phone number you used. If you are logged in, your orders are already on <a href="#account">your account</a>.',
       },
       {
+        question: 'When are you open?',
+        answer: `Our stores are open ${openingHours(STORES[0])}. We are closed on Sundays.`,
+      },
+      {
         question: 'Can I pick up my order instead?',
         answer: 'Yes. Choose Pickup at checkout and select a store. Pickup is always free.',
       },
@@ -53,8 +58,7 @@ const FAQ = [
       {
         question: 'Do you use preservatives or anything artificial?',
         home: true,
-        answer:
-          'No. Everything is made fresh every working day with healthy fruits, roots and naturals. No artificials and no preservatives.',
+        answer: 'No. We use fruits, vegetables, roots and leaves, with nothing artificial and no preservatives.',
       },
       {
         question: 'How do I know what is in a product?',
@@ -64,7 +68,7 @@ const FAQ = [
       {
         question: 'What if I have an allergy?',
         answer:
-          'Read the ingredients on the product page first, and <a href="#contact">ask us</a> before you order if you are not sure. Some products contain nuts, dairy, honey or wheat.',
+          'Read the ingredients on the product page first, and <a href="#contact">ask us</a> before you order if you are not sure. Some products contain nuts, seeds, dairy, egg, fish, shellfish or wheat.',
       },
       {
         question: 'Are cleanses right for everyone?',
@@ -79,7 +83,7 @@ const FAQ = [
       {
         question: 'How fast are Healthy Gifts?',
         home: true,
-        answer: `Under ${SETTINGS.giftMinutes} minutes when a store is open. You can also pick a day and time in advance.`,
+        answer: `Under ${SETTINGS.giftMinutes} minutes while we are open. You can also pick a day and time in advance.`,
       },
       {
         question: 'What do gifts cost?',

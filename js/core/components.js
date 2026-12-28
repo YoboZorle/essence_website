@@ -2,6 +2,7 @@
 const ICONS = {
   /* shop categories: .t is the tinted part */
   all: '<path class="t" d="M12 3c1 3.5 5.5 5.5 5.5 10.5a5.5 5.5 0 0 1-11 0c0-2 1-3.5 2-4.5.3 1.5 1 2.3 1.8 2.5C10 8.5 10.5 5.5 12 3Z"/>',
+  smoothies: '<path class="t" d="M6 9h12l-1.6 12H7.600z"/><path d="M5 9h14M7 9a5 5 0 0 1 10 0M12 4l2-2.500h2.500"/>',
   juices: '<path class="t" d="M6.5 11h11l-1 10h-9z"/><path d="M5.5 7.5h13l-.4 3.5H5.9zM12 7.5 13.5 2.5h3"/>',
   shots:
     '<path class="t" d="M8 10h8v9.5a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5z"/><path d="M8 13v-2.5c0-1.5 1.5-2 1.5-3.5h5c0 1.5 1.5 2 1.5 3.5V13M9 3h6v4H9z"/>',
@@ -53,11 +54,43 @@ const brandIcon = (name) =>
 const closeButton = (action = 'closeOverlay') =>
   `<button class="ico x" type="button" data-do="${action}" aria-label="Close">${icon('close')}</button>`;
 
-function picture(name, { alt = '', className = '', eager = false } = {}) {
-  const [width, height] = PICTURE_SIZES[name];
-  const loading = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
-  return `<img src="img/${name}.webp" alt="${escapeHTML(alt)}" class="${className}" width="${width}" height="${height}" draggable="false" ${loading}>`;
+/* Pictures come in up to three widths: img/240, img/480 and the full one in img. The browser takes the smallest that
+   still looks sharp, using how wide the picture is shown. tools/small-pictures.py makes the small copies. */
+const SMALL_COPIES = [240, 480];
+const SHOWN_WIDTH = {
+  tiny: '64px',
+  normal: '(max-width: 820px) 160px, 306px', // product cards and cut-outs
+  large: '(max-width: 820px) 100vw, 700px',
+};
+
+function pictureSource(name, shown) {
+  const [width] = PICTURE_SIZES[name];
+  const copies = SMALL_COPIES.filter((small) => small <= width * 0.8);
+  return {
+    src: `img/${name}.webp`,
+    srcset: copies.length
+      ? [...copies.map((small) => `img/${small}/${name}.webp ${small}w`), `img/${name}.webp ${width}w`].join(', ')
+      : '',
+    sizes: copies.length ? SHOWN_WIDTH[shown] : '',
+  };
 }
+
+/* shown is a name from SHOWN_WIDTH. eager loads it at once; first also puts it ahead of everything else. */
+function picture(
+  name,
+  { alt = '', className = '', eager = false, first = false, shown = /^[fgsx]/.test(name) ? 'large' : 'normal' } = {},
+) {
+  const [width, height] = PICTURE_SIZES[name];
+  const { src, srcset, sizes } = pictureSource(name, shown);
+  const loading = first ? 'fetchpriority="high"' : eager ? '' : 'loading="lazy"';
+  return `<img ${loading} ${srcset ? `srcset="${srcset}" sizes="${sizes}"` : ''} src="${src}" alt="${escapeHTML(alt)}" class="${className}" width="${width}" height="${height}" draggable="false" decoding="async">`;
+}
+
+/* Changes the picture in an <img> that is already on the page */
+const changePicture = (image, name, shown = 'normal') => Object.assign(image, pictureSource(name, shown));
+
+/* Fetches a picture shortly before it is needed */
+const warmPicture = (name, shown) => changePicture(new Image(), name, shown);
 
 /* Splits a heading into words so each can rise into place */
 const risingWords = (text) =>
@@ -69,9 +102,9 @@ const risingWords = (text) =>
 const sectionHead = (title, text = '') =>
   `<div class="head rv"><h2>${risingWords(title)}</h2>${text ? `<p>${text}</p>` : ''}</div>`;
 
-/* A picture and a name for Hot Picks and every category: the Shop menu, and the shelf on the home page */
+/* A picture and a name for every category: the Shop menu, and the shelf on the home page */
 const categoryShelf = () => `
-  <div class="shelf">${SHOP_TABS.map(
+  <div class="shelf">${CATEGORIES.map(
     ({ id, name }) => `
     <a href="#shop" data-do="shopByCategory" data-arg="${id}">${picture(`m_${id}`)}<span>${name} ${icon('arrow')}</span></a>`,
   ).join('')}</div>`;
@@ -81,26 +114,30 @@ const driftingFruit = (name, { x, y, size, scroll, spin = 40, mouse = 40 }) => `
   <span class="drift" aria-hidden="true" data-par="${scroll}" data-spin="${spin}" data-depth="${mouse}" style="left:${x}%;top:${y}%;width:${size}">${picture(name)}</span>`;
 
 function stockTag(product) {
-  if (!product.stock) return '<em class="tag out">Sold out</em>';
-  return product.stock <= SETTINGS.lowStock ? `<em class="tag">Only ${product.stock} left</em>` : '';
+  if (product.preorder) return '<em class="tag">Pre-order</em>';
+  const stock = stockOf(product);
+  if (!stock) return '<em class="tag out">Sold out</em>';
+  return stock <= SETTINGS.lowStock ? `<em class="tag">Only ${stock} left</em>` : '';
 }
 
-/* Gifts are personalised first, everything else goes straight into the cart */
+/* Gifts are personalised first, and sizes or herbs are chosen first. Everything else goes straight into the cart. */
 const quickBuy = (product) =>
   product.cake
     ? `<a class="plus" href="#gifts" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
-    : `<button class="plus" type="button" data-do="addToCart" data-arg="${product.id}" ${product.stock ? '' : 'disabled'} aria-label="Add ${product.name} to cart">${icon('plus')}</button>`;
+    : needsChoice(product) || product.preorder
+      ? `<a class="plus" href="#p-${product.id}" aria-label="${product.preorder ? 'See' : 'Choose'} ${product.name}">${icon('arrow')}</a>`
+      : `<button class="plus" type="button" data-do="addToCart" data-arg="${product.id}" ${stockOf(product) ? '' : 'disabled'} aria-label="Add ${product.name} to cart">${icon('plus')}</button>`;
 
-/* Photo first; the branded pack slides up on hover */
+/* Photo first; the product on its own slides up on hover */
 const productCard = (product) => `
-  <article class="card ${product.stock ? '' : 'gone'}" data-key="${product.id}" data-fly>
+  <article class="card ${stockOf(product) || product.preorder ? '' : 'gone'}" data-key="${product.id}" data-fly>
     <a class="pic" href="#p-${product.id}" data-tilt aria-label="${product.name}">
       ${stockTag(product)}${picture(photoOf(product), { className: 'photo' })}
-      <span class="pack tone-${findCategory(product.cat).tone}" aria-hidden="true">${picture(product.pack)}</span>
+      ${product.pack ? `<span class="pack tone-${findCategory(product.cat).tone}" aria-hidden="true">${picture(product.pack)}</span>` : ''}
     </a>
     <div class="cap">
       <div><h3><a href="#p-${product.id}">${product.name}</a></h3><p>${product.size}</p></div>
-      <div class="buy"><b>${formatMoney(product.price)}</b>${quickBuy(product)}</div>
+      <div class="buy"><b>${priceLabel(product)}</b>${quickBuy(product)}</div>
     </div>
   </article>`;
 
@@ -139,17 +176,18 @@ const cakeDetails = ({ to, message, when, date, time, sparklers }) => `
 
 function cartLine(line, editable = true) {
   const product = findProduct(line.id);
-  const extras = line.extras.length
-    ? `<small>Plus ${line.extras.map((id) => findProduct(id).name).join(', ')}</small>`
-    : '';
+  const added = line.extras.map(findProduct).filter(Boolean);
+  const extras = added.length ? `<small>Plus ${added.map(({ name }) => name).join(', ')}</small>` : '';
+  const note = line.note ? `<small>Your note: ${escapeHTML(line.note)}</small>` : '';
+  const kind = product.options ? findOption(product, line.option).name : product.size;
   const step = (amount, sign, label) =>
     `<button type="button" data-do="changeQuantity" data-arg="${amount}" data-key="${line.key}" aria-label="${label} ${product.name}">${sign}</button>`;
   const quantity = editable
     ? `<span class="qty">${step(-1, '−', 'One less')}<output>${line.qty}</output>${step(1, '+', 'One more')}</span>`
     : `<small>Quantity ${line.qty}</small>`;
   return `
-    <li class="line">${picture(photoOf(product))}
-      <div><b>${product.name}</b><small>${line.pack ? `Pack of ${SETTINGS.packSize}` : product.size}</small>${line.cake ? cakeDetails(line.cake) : ''}${extras}${quantity}</div>
+    <li class="line">${picture(photoOf(product), { shown: 'tiny' })}
+      <div><b>${product.name}</b><small>${kind}</small>${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${quantity}</div>
       <strong>${formatMoney(Cart.linePrice(line) * line.qty)}</strong>
     </li>`;
 }
@@ -179,18 +217,27 @@ Actions.slideCarousel = (direction, button) => {
   rail.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: Motion.behavior });
 };
 
-/* ---------- deliveries and the promise ---------- */
+/* ---------- deliveries ---------- */
 
 /* A quiet line that counts up each time it comes into view (Motion.countUp) */
 const deliveryCounter = () => `
   <p class="counter"><b data-count="${SETTINGS.deliveries}">${SETTINGS.deliveries.toLocaleString('en-NG')}+</b> successful deliveries and counting, since ${SETTINGS.since}</p>`;
 
-const freshLine = () => `
-  <p class="fresh">Made fresh every working day with healthy fruits, roots and naturals. No artificials or preservatives.</p>`;
-
 /* ---------- WhatsApp and social links ---------- */
-const whatsappLink = (text = 'Hello Green Essence') =>
-  `https://wa.me/${SETTINGS.whatsapp}?text=${encodeURIComponent(text)}`;
+const whatsappLink = (text = 'Hello Green Essence', number = SETTINGS.whatsapp) =>
+  `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+
+/* 0903 662 0019 becomes 2349036620019 */
+const fullNumber = (phone) => phone.replace(/\D/g, '').replace(/^0/, '234');
+const phoneLinks = (phones) => phones.map((phone) => `<a href="tel:+${fullNumber(phone)}">${phone}</a>`).join('<br>');
+const whatsappLinks = (phones) =>
+  phones
+    .map(
+      (phone) => `<a href="${whatsappLink(undefined, fullNumber(phone))}" target="_blank" rel="noopener">${phone}</a>`,
+    )
+    .join('<br>');
+const directionsLink = (store) =>
+  `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`;
 
 const outsideLink = (className, link, name, content) =>
   link

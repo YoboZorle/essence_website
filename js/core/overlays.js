@@ -111,7 +111,7 @@ function openOffer() {
 /* ---------- search ---------- */
 function openSearch() {
   const layer = $('#search');
-  const ideas = ['Zobo', 'Ginger', 'Sea moss', 'Gift', 'Salad'];
+  const ideas = ['Hibiscus', 'Ginger', 'Sea moss', 'Smoothie', 'Salad', 'Gift'];
   layer.innerHTML = `
     <form role="search">
       <label for="searchInput">Search the shop</label>
@@ -130,13 +130,16 @@ function openSearch() {
 
 function showSearchResults() {
   const query = $('#searchInput').value.trim();
-  const results = query ? searchProducts(query) : PRODUCTS.filter((product) => product.popular);
+  // before they type: what they looked at last, then what is popular
+  const results = query
+    ? searchProducts(query)
+    : [...new Set([...state.seen.map(findProduct), ...PRODUCTS.filter((product) => product.popular)])];
   $('#found').innerHTML = results.length
     ? results
         .slice(0, 8)
         .map(
           (product) => `
-        <a href="#p-${product.id}" data-do="followLink">${picture(photoOf(product))}<span>${product.name}<b>${formatMoney(product.price)}</b></span></a>`,
+        <a href="#p-${product.id}" data-do="followLink">${picture(photoOf(product), { shown: 'tiny' })}<span>${product.name}<b>${priceLabel(product)}</b></span></a>`,
         )
         .join('')
     : `<p>No match for “${escapeHTML(query)}”. Try an ingredient, such as ginger or mango.</p>`;
@@ -162,14 +165,14 @@ const emptyCart = () => `
 
 function filledCart() {
   const shots = PRODUCTS.filter(
-    (product) => product.cat === 'shots' && product.stock && !Cart.unitsOf(product.id),
+    (product) => product.cat === 'shots' && stockOf(product) && !Cart.unitsOf(product.id),
   ).slice(0, 2);
   const suggestions = shots.length
     ? `
     <div class="more"><h3>Add a shot</h3>${shots
       .map(
         (product) => `
-      <button type="button" data-do="addToCart" data-arg="${product.id}">${picture(product.pack)}<span>${product.name}<b>${formatMoney(product.price)}</b></span></button>`,
+      <button type="button" data-do="addToCart" data-arg="${product.id}">${picture(packOf(product))}<span>${product.name}<b>${formatMoney(product.price)}</b></span></button>`,
       )
       .join('')}</div>`
     : '';

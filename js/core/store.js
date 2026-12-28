@@ -15,7 +15,9 @@ const DEFAULT_CAKE = {
 };
 
 const state = {
-  cart: [], // { key, id, qty, pack, extras, cake }
+  cart: [], // { key, id, qty, option, note, extras, cake }
+  seen: [], // ids of the last products they opened, newest first
+  need: '', // the last tab they chose under Shop by what you need
   area: '', // name of the delivery area
   place: '', // where the customer is, such as Maryland. Empty when they chose the area by hand
   areaAsked: false, // true once the customer has answered or skipped the location question
@@ -25,8 +27,18 @@ const state = {
   ...readSaved(),
 };
 state.cake = { ...DEFAULT_CAKE, ...state.cake };
-state.cart = state.cart.filter((line) => findProduct(line.id) && line.qty > 0);
 if (!findProduct(state.cake.id)?.cake) state.cake.id = DEFAULT_CAKE.id;
+/* A cart saved before the menu changed may hold things we no longer sell */
+state.cart = state.cart
+  .filter((line) => line.qty > 0 && findProduct(line.id) && stockOf(findProduct(line.id)))
+  .map((line) => ({
+    ...line,
+    option: findOption(findProduct(line.id), line.option)?.id || '',
+    note: line.note || '',
+    extras: (line.extras || []).filter(findProduct),
+  }));
+state.cake.extras = state.cake.extras.filter(findProduct);
+state.seen = state.seen.filter(findProduct);
 if (!findArea(state.area)) state.area = '';
 
 function readSaved() {
@@ -47,23 +59,20 @@ function saveState() {
 
 /* ---------- cart ---------- */
 const Cart = {
-  unitsPerLine: (line) => (line.pack ? SETTINGS.packSize : 1),
-  packPrice: (product) => Math.round(product.price * SETTINGS.packSize * (1 - SETTINGS.packDiscount)),
   extrasPrice: (ids = []) => ids.reduce((sum, id) => sum + findProduct(id).price, 0),
 
   /* A placed order keeps the price that was paid */
   linePrice(line) {
     if (line.paid) return line.paid;
     const product = findProduct(line.id);
-    return (line.pack ? Cart.packPrice(product) : product.price) + Cart.extrasPrice(line.extras);
+    return (findOption(product, line.option)?.price ?? product.price) + Cart.extrasPrice(line.extras);
   },
 
   count: () => state.cart.reduce((sum, line) => sum + line.qty, 0),
   subtotal: () => state.cart.reduce((sum, line) => sum + Cart.linePrice(line) * line.qty, 0),
   hasCake: () => state.cart.some((line) => findProduct(line.id).cake),
 
-  unitsOf: (id) =>
-    state.cart.filter((line) => line.id === id).reduce((sum, line) => sum + line.qty * Cart.unitsPerLine(line), 0),
+  unitsOf: (id) => state.cart.filter((line) => line.id === id).reduce((sum, line) => sum + line.qty, 0),
 
   /* null means we cannot know yet, because no area is chosen */
   deliveryFee() {
@@ -71,14 +80,16 @@ const Cart = {
     return findArea(state.area)?.fee ?? null;
   },
 
-  hasRoomFor: (id, units) => Cart.unitsOf(id) + units <= findProduct(id).stock,
+  hasRoomFor: (id, units) => Cart.unitsOf(id) + units <= stockOf(findProduct(id)),
 
   /* Returns false when there is not enough stock */
-  add(id, { qty = 1, pack = false, extras = [], cake = null } = {}) {
-    if (!Cart.hasRoomFor(id, qty * (pack ? SETTINGS.packSize : 1))) return false;
-    const same = !cake && state.cart.find((line) => line.id === id && line.pack === pack && !line.cake);
+  add(id, { qty = 1, option = '', note = '', extras = [], cake = null } = {}) {
+    if (!Cart.hasRoomFor(id, qty)) return false;
+    option = findOption(findProduct(id), option)?.id || '';
+    const same =
+      !cake && state.cart.find((line) => line.id === id && line.option === option && line.note === note && !line.cake);
     if (same) same.qty += qty;
-    else state.cart.push({ key: `${Date.now()}-${state.cart.length}`, id, qty, pack, extras, cake });
+    else state.cart.push({ key: `${Date.now()}-${state.cart.length}`, id, qty, option, note, extras, cake });
     saveState();
     return true;
   },
@@ -87,7 +98,7 @@ const Cart = {
   change(key, step) {
     const line = state.cart.find((item) => item.key === key);
     if (!line) return true;
-    if (step > 0 && !Cart.hasRoomFor(line.id, Cart.unitsPerLine(line))) return false;
+    if (step > 0 && !Cart.hasRoomFor(line.id, 1)) return false;
     line.qty += step;
     if (!line.qty) state.cart = state.cart.filter((item) => item !== line);
     saveState();
@@ -101,25 +112,52 @@ const Cart = {
 };
 
 /* ---------- search ---------- */
+const searchText = (product) =>
+  [
+    product.name,
+    product.text,
+    findCategory(product.cat).name,
+    ...product.made,
+    ...(product.options || []).map((option) => option.name),
+    ...product.goodFor.map((id) => findFunction(id).name),
+    product.cake ? 'birthday gift cake celebration' : '',
+  ]
+    .join(' ')
+    .toLowerCase();
+
+/* How many letters have to change to turn one word into the other */
+function lettersApart(a, b) {
+  let row = [...Array(b.length + 1).keys()];
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+/* Finds products by name, ingredient or need. If nothing matches, it allows for a small spelling mistake. */
 function searchProducts(query) {
-  const words = query.toLowerCase().trim().split(/\s+/);
-  const scored = PRODUCTS.map((product) => {
-    const name = product.name.toLowerCase();
-    const text = [
-      name,
-      product.text,
-      findCategory(product.cat).name,
-      ...product.made,
-      ...product.goodFor.map((id) => findFunction(id).name),
-      product.cake ? 'birthday gift cake celebration' : '',
-    ]
-      .join(' ')
-      .toLowerCase();
-    if (!words.every((word) => text.includes(word))) return null;
-    return { product, score: name.includes(words[0]) ? 2 : 1 };
+  const words = query
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .map((word) => SEARCH_WORDS[word] || word);
+  const find = (matches) =>
+    PRODUCTS.filter((product) => {
+      const text = searchText(product);
+      return words.every((word) => matches(word, text));
+    }).sort((a, b) => b.name.toLowerCase().includes(words[0]) - a.name.toLowerCase().includes(words[0]));
+
+  const exact = find((word, text) => text.includes(word));
+  if (exact.length) return exact;
+  return find((word, text) => {
+    if (text.includes(word)) return true;
+    const allowed = word.length > 6 ? 2 : word.length > 3 ? 1 : 0;
+    return (
+      allowed > 0 && text.split(/[^a-z]+/).some((other) => other.length > 3 && lettersApart(word, other) <= allowed)
+    );
   });
-  return scored
-    .filter(Boolean)
-    .sort((a, b) => b.score - a.score)
-    .map((item) => item.product);
 }

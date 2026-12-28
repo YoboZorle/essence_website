@@ -67,7 +67,7 @@ const checkoutForm = () => `
         ${Account.current() ? '<label class="check"><input type="checkbox" id="saveAddress"><span></span>Save this address to my account</label>' : ''}
       </fieldset>
       <fieldset id="pickupFields"><legend>Pickup store</legend><div class="options">
-        ${STORES.map((store) => radioCard('store', store.id, store.name, openingLine(store), store.id === state.store)).join('')}
+        ${STORES.map((store) => radioCard('store', store.id, store.name, `${store.address}. ${openingLine(store)}.`, store.id === state.store)).join('')}
       </div></fieldset>
       <fieldset><legend>Your details</legend>
         <div><label for="orderName">Full name</label><input id="orderName" data-remember="name" autocomplete="name"></div>
@@ -223,7 +223,7 @@ function confirmation(order) {
   const account = Account.current();
   return `
     <section class="done">
-      <div class="hopping" aria-hidden="true">${photos.map((id, i) => `<span style="--n:${i}">${picture(findProduct(id).pack, { eager: true })}</span>`).join('')}</div>
+      <div class="hopping" aria-hidden="true">${photos.map((id, i) => `<span style="--n:${i}">${picture(packOf(findProduct(id)), { eager: true })}</span>`).join('')}</div>
       <h1>Thank you, ${escapeHTML(order.name.split(' ')[0])}</h1>
       <p class="lead">Your order number is <b>${order.number}</b>. This is a preview, so no payment was taken and nothing was sent.</p>
       <div class="slip">

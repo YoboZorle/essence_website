@@ -178,7 +178,7 @@ function overviewTab() {
 }
 
 const noOrders = () => `
-  <div class="empty">${picture('c_green')}<h2>No orders yet</h2><p>Your orders will show here as soon as you place one.</p>
+  <div class="empty">${picture('r_restore')}<h2>No orders yet</h2><p>Your orders will show here as soon as you place one.</p>
   <a class="btn" href="#shop">Browse the shop ${icon('arrow')}</a></div>`;
 
 const ORDER_FILTERS = {

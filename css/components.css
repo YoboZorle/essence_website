@@ -559,3 +559,11 @@
   scale: 5;
   color: #fff;
 }
+
+/* "From" sits above the price, so both fit on a narrow card */
+.buy small {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.1;
+}

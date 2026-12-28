@@ -1,5 +1,5 @@
-/* Home page, in this order: opening scene, one quiet promise line, shop by need, squeeze scene, gifts, the shelf with
-   every category, most popular, cleanses, reviews, story, stores, questions. Change the order in Pages.home below. */
+/* Home page, in this order: opening scene, one quiet line about deliveries, shop by need, squeeze scene, gifts, the shelf with
+   every category, most popular, cleanses, reviews, Instagram videos, story, stores, questions. Change the order in Pages.home below. */
 const Pages = {};
 let heroIndex = 0;
 
@@ -15,6 +15,7 @@ Pages.home = {
       popularSection(),
       cleanseSection(),
       reviewSection(),
+      reelSection(),
       rootsSection(),
       storesSection(),
       faqSection(),
@@ -23,8 +24,9 @@ Pages.home = {
   start(root) {
     Motion.scene($('.hero', root));
     fitHeroWords();
-    showNeed('energy', { animate: false });
+    showNeed(findFunction(state.need) ? state.need : 'energy', { animate: false }); // the one they chose last time
     $$('.rail', root).forEach(Motion.rail);
+    Reels.start(root);
     lightSparkler($('#homeCake'), findProduct('berry-cake'));
     Motion.pin($('#squeeze'), animateSqueeze);
   },
@@ -51,14 +53,14 @@ function heroSection() {
     .join('');
   const choices = HERO_JUICES.map(
     (item, i) => `
-    <button type="button" data-do="showJuice" data-arg="${i}" aria-pressed="${i === heroIndex}" aria-label="${item.words.join(' ')}">${picture(`p_${item.id}`, { eager: true })}</button>`,
+    <button type="button" data-do="showJuice" data-arg="${i}" aria-pressed="${i === heroIndex}" aria-label="${findProduct(item.id).name}">${picture(`p_${item.id}`, { eager: true, shown: 'tiny' })}</button>`,
   ).join('');
   return `
     <section class="hero tone-${juice.tone}" data-fly>
       <div class="wash" aria-hidden="true"></div>
       <div class="giant" aria-hidden="true">${juice.words.map((word) => `<span>${word}</span>`).join('')}</div>
       <div class="bits" aria-hidden="true">${fruit}</div>
-      <div class="glass" data-par="14" data-depth="18">${picture(juice.glass, { alt: `A glass of ${product.name}`, eager: true })}</div>
+      <div class="glass" data-par="14" data-depth="18">${picture(juice.glass, { alt: `A bottle of ${product.name}`, first: true })}</div>
       <div class="hero-copy">
         <h1>Fresh juice, wellness shots and healthy gifts, delivered in Lagos and Abuja</h1>
         <div class="row"><a class="btn" href="#shop">Shop All ${icon('arrow')}</a><a class="txt" href="#gifts">Send a gift</a></div>
@@ -73,6 +75,14 @@ function heroSection() {
 const setTone = (element, tone) => {
   element.className = `${element.className.replace(/\s*tone-\w+/g, '')} tone-${tone}`;
 };
+
+/* Pointing at a juice fetches its pictures, so the change is ready when it is pressed */
+document.addEventListener('pointerover', ({ target }) => {
+  const swatch = target.closest('.swatches button');
+  if (!swatch) return;
+  const { glass, fruit } = HERO_JUICES[swatch.dataset.arg];
+  [glass, ...new Set(fruit)].forEach((name) => warmPicture(name, 'normal'));
+});
 
 /* The new colour spreads from the pressed picture while one glass leaves and the next one arrives */
 function showJuice(index, button) {
@@ -90,13 +100,13 @@ function showJuice(index, button) {
   $('#heroAdd span').textContent = `Add for ${formatMoney(product.price)}`;
 
   const swapPictures = () => {
-    glass.src = `img/${juice.glass}.webp`;
-    glass.alt = `A glass of ${product.name}`;
+    changePicture(glass, juice.glass);
+    glass.alt = `A bottle of ${product.name}`;
     words.forEach((word, i) => {
       word.textContent = juice.words[i];
     });
     fruit.forEach((image, i) => {
-      image.src = `img/${juice.fruit[i]}.webp`;
+      changePicture(image, juice.fruit[i]);
     });
     fitHeroWords();
   };
@@ -192,9 +202,9 @@ function fitHeroWords() {
 addEventListener('resize', fitHeroWords);
 document.fonts?.ready.then(fitHeroWords);
 
-/* ---------- deliveries and the fresh promise ---------- */
+/* ---------- deliveries ---------- */
 const promiseSection = () => `
-  <section class="promise"><div class="wrap">${deliveryCounter()}${freshLine()}</div></section>`;
+  <section class="promise"><div class="wrap">${deliveryCounter()}</div></section>`;
 
 /* ---------- shop by need: up to four products, then a card that leads to the rest ---------- */
 const needSection = () => `
@@ -208,15 +218,15 @@ const needSection = () => `
 
 const needCard = (product) => `
   <article class="need" data-fly>
-    <a href="#p-${product.id}" aria-label="${product.name}">${stockTag(product)}${picture(product.pack)}</a>
-    <div><h3><a href="#p-${product.id}">${product.name}</a></h3><b>${formatMoney(product.price)}</b></div>
+    <a href="#p-${product.id}" aria-label="${product.name}">${stockTag(product)}${picture(packOf(product))}</a>
+    <div><h3><a href="#p-${product.id}">${product.name}</a></h3><b>${priceLabel(product)}</b></div>
     ${quickBuy(product)}
   </article>`;
 
 function showNeed(id, { animate = true } = {}) {
   const need = findFunction(id);
   const products = PRODUCTS.filter((product) => product.goodFor.includes(id) && !product.cake);
-  const shown = [...products].sort((a, b) => Boolean(b.stock) - Boolean(a.stock)).slice(0, 4);
+  const shown = [...products].sort((a, b) => Boolean(stockOf(b)) - Boolean(stockOf(a))).slice(0, 4);
   const panel = $('#needPanel');
   // the last card fills whatever is left of the row on desktop, tablet and phone
   const left = (columns) => columns - (shown.length % columns);
@@ -227,18 +237,18 @@ function showNeed(id, { animate = true } = {}) {
   if (animate) Motion.enter([...panel.children], 'translateY(40px)');
 }
 
-/* ---------- pinned scene: a glass fills as you scroll ---------- */
+/* ---------- pinned scene: a bottle fills as you scroll ---------- */
 const squeezeSection = () => `
   <section class="squeeze" id="squeeze">
     <div class="stick">
-      <header><h2>100% ORGANIC <i aria-hidden="true">·</i> Cold-pressed</h2><p>We’ve captured nature’s wisdom, so you can enjoy every day.</p></header>
+      <header><h2>100% ORGANIC <i aria-hidden="true">·</i> NOTHING ARTIFICIAL</h2><p>We’ve captured nature’s wisdom, so you can enjoy every day.</p></header>
       <p class="big" aria-hidden="true">Squeezed</p>
-      <div class="filling">${picture('c_green', { className: 'ghost' })}${picture('c_green', { alt: 'A glass of Green Reset filling up as you scroll', className: 'full' })}</div>
-      ${['c_cucumber-slice', 'c_apple', 'c_lime', 'c_cucumbers', 'c_mint', 'c_apple'].map((name, i) => `<span class="ing g${i}" aria-hidden="true">${picture(name)}</span>`).join('')}
+      <div class="filling">${picture('r_restore', { className: 'ghost' })}${picture('r_restore', { alt: 'A bottle of Restore filling up as you scroll', className: 'full' })}</div>
+      ${['c_cucumber-slice', 'c_apple', 'c_spinach', 'c_cucumber-slice', 'c_spinach', 'c_apple'].map((name, i) => `<span class="ing g${i}" aria-hidden="true">${picture(name)}</span>`).join('')}
       <ol class="captions">
-        <li>Cucumber, celery and green apple go in first.</li>
-        <li>Lemon and ginger give it the edge.</li>
-        <li>One glass of Green Reset comes out. <a href="#p-green-reset">Get yours</a></li>
+        <li>Celery, kale, spinach and cucumber go in first.</li>
+        <li>Apple and pear make it smooth.</li>
+        <li>One bottle of Restore comes out. <a href="#p-restore">Get yours</a></li>
       </ol>
     </div>
   </section>`;
@@ -267,14 +277,14 @@ const giftSection = () => `
         <p class="lead">Birthday cakes and wellness boxes for friends, family, your bestie or your boss. From ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers.</p>
         <div class="row"><a class="btn" href="#gifts">Choose a gift ${icon('arrow')}</a></div>
       </div>
-      <div class="cake-photo" id="homeCake" data-par="-8">${picture('c_berry-cake', { alt: 'Chocolate cake crowned with strawberries and blueberries, with a lit sparkler' })}${picture('k_hamper', { alt: 'A green gift box packed with juices, wellness shots, sea moss and fruit', className: 'gift-box' })}<canvas aria-hidden="true"></canvas></div>
+      <div class="cake-photo" id="homeCake" data-par="-8">${picture('c_berry-cake', { shown: 'large', alt: 'Chocolate cake crowned with strawberries and blueberries, with a lit sparkler' })}${picture('k_hamper', { alt: 'A green gift box packed with juices, wellness shots and sea moss', className: 'gift-box' })}<canvas aria-hidden="true"></canvas></div>
     </div>
     ${driftingFruit('c_mint', { x: 2, y: 74, size: '12vw', scroll: -40 })}
   </section>`;
 
 const shelfSection = () => `
   <section class="band shelf-band"><div class="wrap">
-    <div class="head-link">${sectionHead('Everything on the shelf', 'Fresh juice, wellness shots, gifts, cleanses and good things for your home and body.')}
+    <div class="head-link">${sectionHead('Everything on the shelf', 'Fresh juice, wellness shots, smoothies, salads, sea moss, gifts and good things for your home.')}
       <a class="btn lime" href="#shop" data-do="shopByCategory" data-arg="all">Shop All Products</a></div>
     ${categoryShelf()}
   </div></section>`;
@@ -290,7 +300,7 @@ const cleanseSection = () => {
         <dl><div><dt>Pace</dt><dd>${product.pace}</dd></div><div><dt>You get</dt><dd>${product.size}</dd></div><div><dt>Price</dt><dd>${formatMoney(product.price)}</dd></div></dl>
         <div class="row"><button class="btn" type="button" data-do="addToCart" data-arg="${product.id}">Add to cart</button><a class="txt" href="#p-${product.id}">See the juices</a></div>
       </div>
-      <div class="scard-photo">${picture(photoOf(product), { alt: product.name })}<span class="sticker">${picture(product.pack)}</span></div>
+      <div class="scard-photo">${picture(photoOf(product), { alt: product.name, shown: 'large' })}<span class="sticker">${picture(product.pack)}</span></div>
     </article>`,
     )
     .join('');
@@ -319,7 +329,7 @@ const reviewCard = ({ text, name, bought, sample }) => {
     <figure class="review">
       ${sample ? '<em class="tag">Sample review</em>' : ''}
       <blockquote>${text}</blockquote>
-      <figcaption><a href="#p-${product.id}">${picture(photoOf(product))}<span><b>${name}</b>${product.name}</span></a></figcaption>
+      <figcaption><a href="#p-${product.id}">${picture(photoOf(product), { shown: 'tiny' })}<span><b>${name}</b>${product.name}</span></a></figcaption>
     </figure>`;
 };
 
@@ -329,30 +339,34 @@ const reviewSection = () => `
     ${carousel(REVIEWS.map(reviewCard).join(''), 'Reviews')}
   </div></section>`;
 
-/* Three photos that slide at different speeds; also used on Our story */
-const photoTrio = () => `
-  <div class="photo-trio">
-    <div data-par="-9">${picture('f_carrots', { alt: 'Fresh carrots with their leaves on' })}</div>
-    <div data-par="7">${picture('f_pour', { alt: 'Green juice being poured into a glass' })}</div>
-    <div data-par="-16">${picture('f_limes', { alt: 'A pile of green limes' })}</div>
-  </div>`;
+/* Three photos that slide at different speeds: a tall one, a wide one and a tall one. */
+const HOME_TRIO = [
+  { photo: 'f_carrots', alt: 'Fresh carrots with their leaves on' },
+  { photo: 'g_table', alt: 'Green Essence juices standing together on a table' },
+  { photo: 'f_limes', alt: 'A pile of green limes' },
+];
+const photoTrio = () => {
+  const speeds = [-9, 7, -16];
+  return `
+  <div class="photo-trio">${HOME_TRIO.map(
+    ({ photo, alt }, i) =>
+      `<div data-par="${speeds[i]}">${picture(photo, { alt, shown: i === 1 ? 'large' : 'normal' })}</div>`,
+  ).join('')}</div>`;
+};
 
 const rootsSection = () => `
   <section class="roots">
     <div class="wrap roots-text">
       <h2 class="rv">${risingWords('Return to your roots')}</h2>
-      <div class="rv"><p>Green Essence began in Lagos with one idea from founder Chiamaka Oragwu: better health starts with what is on your plate and in your glass.</p>
+      <div class="rv"><p>We are a health and wellness company for the whole person: spirit, soul and body.</p>
       <a class="btn alt" href="#story">Read our story ${icon('arrow')}</a></div>
     </div>
     ${photoTrio()}
   </section>`;
 
-const openingLine = (store) =>
-  isOpen(store) ? `Open until ${formatHour(store.close)}` : `Opens at ${formatHour(store.open)}`;
-
 const storesSection = () => `
   <section class="band"><div class="wrap two">
-    <div class="framed" data-tilt>${picture('f_smoothies', { alt: 'Fresh smoothies lined up on a counter' })}</div>
+    <div class="framed" data-tilt>${picture('g_juices', { alt: 'Twelve Green Essence juices on a green background' })}</div>
     <div class="rv">
       <h2>${risingWords('Come by, or we come to you')}</h2>
       ${STORES.map((store) => `<p class="store-row"><b>${store.name}</b><span>${openingLine(store)}</span></p>`).join('')}
@@ -363,5 +377,9 @@ const storesSection = () => `
 Object.assign(Actions, {
   showJuice: (index, button) => showJuice(Number(index), button),
   addHeroJuice: (_, button) => Actions.addToCart(HERO_JUICES[heroIndex].id, button),
-  showNeed: (id) => showNeed(id),
+  showNeed(id) {
+    state.need = id;
+    saveState();
+    showNeed(id);
+  },
 });
