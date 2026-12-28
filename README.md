@@ -1,6 +1,6 @@
 # Green Essence website
 
-Version 23, 28 December 2026. Products, prices and product photos come from the Green Essence menu.
+Version 24, 28 December 2026. Products, prices and product photos come from the Green Essence menu.
 
 Plain HTML, CSS and JavaScript. Nothing to install or build to use it: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the

@@ -2,7 +2,7 @@
 const SETTINGS = {
   /* The live address, such as https://www.example.com with no slash at the end. After changing it, run tools/build.js: link
      previews, the sitemap and the addresses that Google keeps are made from it. */
-  address: '',
+  address: 'https://www.greenessencehl.com',
   name: 'Green Essence Healthy Lifestyle',
   currency: '₦',
   timezone: 'Africa/Lagos',
