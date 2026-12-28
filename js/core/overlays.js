@@ -154,7 +154,7 @@ function drawCart() {
 
   const scroll = $('#cart').scrollTop;
   const heading = `<div class="drawer-head"><h2>Your cart</h2>${closeButton()}</div>`;
-  $('#cart').innerHTML = heading + (count ? filledCart() : emptyCart());
+  keepAndFill($('#cart'), withAddresses(heading + (count ? filledCart() : emptyCart())));
   $('#cart').scrollTop = scroll;
   document.dispatchEvent(new CustomEvent('cartchange'));
 }
@@ -205,6 +205,21 @@ Object.assign(Actions, {
   changeQuantity(arg, element) {
     if (!Cart.change(element.dataset.key, Number(arg))) toast('That is all we have today');
     drawCart();
+  },
+  /* The product slides away, then the cart closes up */
+  async removeFromCart(key, button) {
+    const line = button.closest('.line');
+    if (line.dataset.leaving) return;
+    line.dataset.leaving = 'yes';
+    const name = $('b', line).textContent;
+    if (!Motion.calm) {
+      const away = { opacity: 0, transform: 'translateX(48px)' };
+      await line.animate([{ opacity: 1 }, away], { duration: 200, easing: 'ease-in' }).finished.catch(() => {});
+    }
+    Cart.remove(key);
+    drawCart();
+    if (!button.isConnected && Overlay.isOpen()) $('#cart').focus({ preventScroll: true });
+    toast(`${name} removed from your cart`);
   },
 });
 

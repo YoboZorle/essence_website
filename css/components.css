@@ -422,6 +422,23 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+.line-end {
+  display: grid;
+  justify-items: end;
+  align-content: space-between;
+  height: 100%;
+}
+.line .remove {
+  margin: 8px -10px 0 0; /* the icon lines up with the price above it */
+  color: var(--soft);
+}
+.line .remove svg {
+  width: 21px;
+  height: 21px;
+}
+.line .remove:hover {
+  color: var(--error);
+}
 .line .qty {
   margin-top: 8px;
 }

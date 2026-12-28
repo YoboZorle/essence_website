@@ -26,6 +26,7 @@ const ICONS = {
   chat: '<path d="M4 5h16v11H9l-5 4V5Z"/>',
   leaf: '<path d="M5 19C4 10 9 5 20 4c0 11-5 16-13 14M5 21c1-5 4-8 9-10"/>',
   arrow: '<path d="M4 12h15M13 6l6 6-6 6"/>',
+  trash: '<path d="M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/>',
   close: '<path d="m5 5 14 14M19 5 5 19"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   pin: '<path d="M12 21s7-6.2 7-11.5a7 7 0 0 0-14 0C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -216,7 +217,11 @@ function cartLine(line, editable = true) {
   return `
     <li class="line">${picture(photoOf(product), { shown: 'tiny' })}
       <div><b>${product.name}</b><small>${kind}</small>${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${quantity}</div>
-      <strong>${formatMoney(Cart.linePrice(line) * line.qty)}</strong>
+      <div class="line-end"><strong>${formatMoney(Cart.linePrice(line) * line.qty)}</strong>${
+        editable
+          ? `<button class="ico remove" type="button" data-do="removeFromCart" data-arg="${line.key}" aria-label="Delete ${product.name} from cart">${icon('trash')}</button>`
+          : ''
+      }</div>
     </li>`;
 }
 

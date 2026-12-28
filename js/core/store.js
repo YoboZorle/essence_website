@@ -105,6 +105,11 @@ const Cart = {
     return true;
   },
 
+  remove(key) {
+    state.cart = state.cart.filter((line) => line.key !== key);
+    saveState();
+  },
+
   clear() {
     state.cart = [];
     saveState();

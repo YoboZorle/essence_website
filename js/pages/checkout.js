@@ -120,7 +120,7 @@ function drawTotals() {
   $('#deliveryFields').hidden = pickup;
   $('#pickupFields').hidden = !pickup;
   $('#orderArea').value = state.area;
-  $('#orderLines').innerHTML = state.cart.map((line) => cartLine(line)).join('');
+  keepAndFill($('#orderLines'), state.cart.map((line) => cartLine(line)).join(''));
   $('#orderTotals').innerHTML = `
     <p><span>Subtotal</span><b>${formatMoney(Cart.subtotal())}</b></p>
     <p><span>${pickup ? 'Pickup' : 'Delivery'}</span><b>${fee === null ? 'Choose an area' : fee ? formatMoney(fee) : 'Free'}</b></p>
