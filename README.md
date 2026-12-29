@@ -1,6 +1,6 @@
 # Green Essence website
 
-Version 24, 28 December 2026. Products, prices and product photos come from the Green Essence menu.
+Version 25, 29 December 2026. Products, prices and product photos come from the Green Essence menu.
 
 Plain HTML, CSS and JavaScript. Nothing to install or build to use it: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the
@@ -46,7 +46,7 @@ This version has no server. Accounts and orders are saved in the visitor's own b
 
 ## Swapping in your own photos
 
-Replace `img/p_<product id>.webp` (800 x 960 works best) and keep the file name. Then update its size in `js/data/pictures.js`, and remove its credit there if it had one. `img/r_<product id>.webp` is the same product on a clear background.
+Phones keep pictures they have already loaded, so a changed picture needs a new file name: save it as `img/p_<product id>.v2.webp` (then v3, and so on; 800 x 960 works best) and remove the old file. Then write its width, height and version in `js/data/pictures.js`, such as `[800, 960, 2]`, and remove its credit there if it had one. `img/r_<product id>.webp` is the same product on a clear background.
 
 After adding or replacing any picture, run `python3 tools/small-pictures.py`. It makes the small copies in `img/240`, `img/480` and `img/800` that phones load. It needs Pillow (`pip install pillow`).
 
@@ -84,13 +84,13 @@ Phones load small copies of each picture, pictures further down wait until they 
 
 ## Shop menu pictures
 
-The Shop menu and "Everything on the shelf" use `img/m_<category id>.webp` (610 x 450, clear background). Replace a file and keep its name to change a picture.
+The Shop menu and "Everything on the shelf" use `img/m_<category id>.webp` (610 x 450, clear background). To change one, give it the next version in the same way.
 
 ## Still to confirm
 
 - Not on the menu, so still samples: the Healthy Gifts range and prices, and the cleanse prices (the plain sum of the bottles).
 - The Salmon Fish Salad uses the quinoa salad photo, as on the menu. The five special sea moss types share one group photo.
-- Stock, delivery areas and fees, a phone number for Abuja, and the email address.
+- Stock, delivery areas and fees, and the email address.
 - Fruit, cake and background photos are by other people, under the Creative Commons Attribution 2.0 licence, which allows business use as long as the Photo credits page stays.
 - The founder's story leaves out the names of illnesses, because food adverts in Nigeria may not claim to prevent, treat or cure disease.
 - Checkout, tracking and the contact form do not reach the shop yet.

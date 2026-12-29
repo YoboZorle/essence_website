@@ -39,11 +39,11 @@ const FAQ = [
       },
       {
         question: 'When are you open?',
-        answer: `Our stores are open ${openingHours(STORES[0])}. We are closed on Sundays.`,
+        answer: `Our store is open ${openingHours(STORES[0])}. We are closed on Sundays.`,
       },
       {
         question: 'Can I pick up my order instead?',
-        answer: 'Yes. Choose Pickup at checkout and select a store. Pickup is always free.',
+        answer: 'Yes. Choose Pickup at checkout and collect it from our store in Lekki. Pickup is always free.',
       },
       {
         question: 'What happens to my location?',

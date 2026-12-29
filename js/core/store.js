@@ -39,7 +39,9 @@ state.cart = state.cart
   }));
 state.cake.extras = state.cake.extras.filter(findProduct);
 state.seen = state.seen.filter(findProduct);
-if (!findArea(state.area)) state.area = '';
+/* The areas and stores can change between visits too */
+if (!findArea(state.area)) state.area = state.place = '';
+if (!STORES.some((store) => store.id === state.store)) state.store = STORES[0].id;
 
 function readSaved() {
   try {

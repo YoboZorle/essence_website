@@ -65,12 +65,13 @@ const SHOWN_WIDTH = {
 };
 
 function pictureSource(name, shown) {
-  const [width] = PICTURE_SIZES[name];
+  const [width, , version] = PICTURE_SIZES[name];
+  const file = version ? `${name}.v${version}` : name;
   const copies = SMALL_COPIES.filter((small) => small <= width * 0.8);
   return {
-    src: `img/${name}.webp`,
+    src: `img/${file}.webp`,
     srcset: copies.length
-      ? [...copies.map((small) => `img/${small}/${name}.webp ${small}w`), `img/${name}.webp ${width}w`].join(', ')
+      ? [...copies.map((small) => `img/${small}/${file}.webp ${small}w`), `img/${file}.webp ${width}w`].join(', ')
       : '',
     sizes: copies.length ? SHOWN_WIDTH[shown] : '',
   };

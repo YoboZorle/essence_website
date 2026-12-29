@@ -37,10 +37,9 @@ module.exports = function structuredData(route, address) {
     parentOrganization: business,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: store.address.replace(/, (Lekki, )?(Lagos|Abuja)( \d+)?$/, ''),
-      addressLocality: store.city === 'Lagos' ? 'Lekki' : 'Abuja',
-      addressRegion: store.city === 'Lagos' ? 'Lagos' : 'Federal Capital Territory',
-      ...(store.address.match(/\d{6}$/) && { postalCode: store.address.match(/\d{6}$/)[0] }),
+      streetAddress: store.address.replace(/, Lekki, Lagos$/, ''),
+      addressLocality: 'Lekki',
+      addressRegion: store.city,
       addressCountry: 'NG',
     },
     ...(store.phones.length && { telephone: `+${fullNumber(store.phones[0])}` }),

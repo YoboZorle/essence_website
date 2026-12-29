@@ -62,7 +62,7 @@ function heroSection() {
       <div class="bits" aria-hidden="true">${fruit}</div>
       <div class="glass" data-par="14" data-depth="18">${picture(juice.glass, { alt: `A bottle of ${product.name}`, first: true })}</div>
       <div class="hero-copy">
-        <h1>Fresh juice, wellness shots and healthy gifts, delivered in Lagos and Abuja</h1>
+        <h1>Fresh juice, wellness shots and healthy gifts, delivered in Lagos</h1>
         <div class="row"><a class="btn" href="#shop">Shop All ${icon('arrow')}</a><a class="txt" href="#gifts">Send a gift</a></div>
       </div>
       <div class="hero-pick">
@@ -358,7 +358,7 @@ const storesSection = () => `
     <div class="rv">
       <h2>${risingWords('Come by, or we come to you')}</h2>
       ${STORES.map((store) => `<p class="store-row"><b>${store.name}</b><span>${openingLine(store)}</span></p>`).join('')}
-      <a class="btn" href="#locations">See our stores ${icon('arrow')}</a>
+      <a class="btn" href="#locations">See our store ${icon('arrow')}</a>
     </div>
   </div></section>`;
 

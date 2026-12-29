@@ -11,7 +11,8 @@ FOLDER = Path(__file__).resolve().parent.parent / "img"
 
 for source in sorted(FOLDER.glob("*.webp")):
     picture = Image.open(source)
-    print(f"{source.stem}: [{picture.width}, {picture.height}],")
+    name, _, version = source.stem.partition(".v")
+    print(f"{name}: [{picture.width}, {picture.height}{version and ', ' + version}],")
     for width in (240, 480, 800):
         if width > picture.width * 0.8:
             continue
@@ -26,4 +27,4 @@ share.mkdir(exist_ok=True)
 for source in sorted(FOLDER.glob("p_*.webp")):
     picture = Image.open(source).convert("RGB")
     picture.thumbnail((640, 768), Image.LANCZOS)
-    picture.save(share / f"{source.stem[2:]}.jpg", quality=76, optimize=True, progressive=True)
+    picture.save(share / f"{source.stem[2:].partition('.v')[0]}.jpg", quality=76, optimize=True, progressive=True)

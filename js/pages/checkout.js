@@ -49,7 +49,7 @@ const checkoutForm = () => `
       ${Account.current() ? '' : `<p class="login-hint">Have an account? <a href="#account" data-do="openEntry" data-arg="login">Log in</a> to fill this in for you.</p>`}
       <fieldset><legend>How would you like it?</legend><div class="options">
         ${radioCard('mode', 'delivery', 'Delivery', 'To your door, or theirs', state.mode === 'delivery')}
-        ${radioCard('mode', 'pickup', 'Pickup', 'Free, from a store', state.mode === 'pickup')}
+        ${radioCard('mode', 'pickup', 'Pickup', 'Free, from our store', state.mode === 'pickup')}
       </div></fieldset>
       <fieldset id="deliveryFields"><legend>Delivery address</legend>
         ${savedAddresses()}

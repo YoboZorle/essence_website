@@ -2,7 +2,7 @@
 const WHY_BUY = [
   ['Real ingredients', 'Fruits, vegetables, herbs and roots. Nothing artificial.'],
   ['Ready for you', 'We wash, peel, press and pack. You just enjoy.'],
-  ['Close to you', 'Delivered to your door, or pick up in Lagos or Abuja.'],
+  ['Close to you', 'Delivered to your door, or pick up from our store in Lagos.'],
 ];
 
 const CORE_VALUES = ['Love', 'Excellence', 'Compassion', 'Health First'];
@@ -35,11 +35,11 @@ Pages.story = {
 
     <section class="band"><div class="wrap story-row photos-first">
       ${storyPhoto('s_revitalize', 'A smiling customer holding a bottle of Revitalize up to the camera', 'All smiles', 0)}
-      ${storyPhoto('s_abuja', 'Two customers in Abuja, each holding a Green Essence bottle', 'Abuja said yes too', 1)}
+      ${storyPhoto('s_customers', 'Two customers, each holding a Green Essence bottle', 'Better together', 1)}
       <div class="story-text rv"><h2>${risingWords('It started in Lagos. Then it travelled.')}</h2>
-        <p>We began in 2017 and opened our Wellness Centre in 2020. Today we are at home in Lagos and Abuja.</p>
+        <p>We began in 2017 and opened our Wellness Centre in 2020. Today we deliver across Lagos.</p>
         ${deliveryCounter()}
-        <a class="btn" href="#locations">See our stores ${icon('arrow')}</a></div>
+        <a class="btn" href="#locations">See our store ${icon('arrow')}</a></div>
     </div></section>
 
     ${reelSection()}

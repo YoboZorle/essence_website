@@ -10,15 +10,6 @@ const STORES = [
     open: 8,
     close: 18,
   },
-  {
-    id: 'abuja',
-    city: 'Abuja',
-    name: 'Green Essence Abuja',
-    address: '23 Lingu Crescent, off Aminu Kano Crescent, Wuse 2, Abuja 904101',
-    phones: [], // to be added
-    open: 8,
-    close: 18,
-  },
 ];
 
 const CLOSED_DAYS = [0]; // days of the week, 0 is Sunday
@@ -36,11 +27,5 @@ const AREAS = [
   { city: 'Lagos', name: 'Surulere', fee: 2500, lat: 6.501, lng: 3.358 },
   { city: 'Lagos', name: 'Gbagada', fee: 2500, lat: 6.5536, lng: 3.389 },
   { city: 'Lagos', name: 'Ikeja', fee: 3000, lat: 6.6018, lng: 3.3515 },
-  { city: 'Abuja', name: 'Wuse', fee: 1500, lat: 9.0765, lng: 7.4703 },
-  { city: 'Abuja', name: 'Maitama', fee: 1500, lat: 9.0882, lng: 7.4934 },
-  { city: 'Abuja', name: 'Garki', fee: 2000, lat: 9.0336, lng: 7.487 },
-  { city: 'Abuja', name: 'Asokoro', fee: 2000, lat: 9.0444, lng: 7.5257 },
-  { city: 'Abuja', name: 'Jabi', fee: 2000, lat: 9.0643, lng: 7.425 },
-  { city: 'Abuja', name: 'Gwarinpa', fee: 2500, lat: 9.1099, lng: 7.4042 },
 ];
 const CITIES = [...new Set(AREAS.map((area) => area.city))];

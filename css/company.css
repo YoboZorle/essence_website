@@ -79,6 +79,9 @@ cite {
   gap: 10px;
   justify-items: start;
 }
+.store-list article:only-child {
+  grid-column: 1 / -1;
+}
 .store-list h2 {
   font-size: clamp(28px, 3.4vw, 46px);
 }

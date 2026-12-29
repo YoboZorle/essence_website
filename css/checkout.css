@@ -153,3 +153,7 @@
     opacity: 0;
   }
 }
+/* a single choice, such as the one store, takes the whole row */
+.options > :only-child {
+  grid-column: 1 / -1;
+}

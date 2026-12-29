@@ -292,7 +292,7 @@ const LocationBar = (() => {
     outOfZone: ({ area, km, place }) =>
       show(
         message(
-          place ? `You are ${near(place)}` : 'You are outside Nigeria',
+          place ? `You are ${near(place)}` : 'You are outside our delivery area',
           `We do not deliver there yet. Our nearest area is ${area.name}, about ${Math.round(km).toLocaleString()} km away. You can still send a gift.`,
         ) + `<div>${button('openAreaPicker', 'Choose an area')}${link('dismissLocation', 'Just browse')}</div>`,
       ),

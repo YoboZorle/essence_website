@@ -19,6 +19,7 @@ Pages.product = {
           <p class="price"><b id="productPrice">${product.preorder ? 'Price to be confirmed' : formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>
           ${product.cake ? cakeOrder(product) : product.preorder ? preOrder(product) : cartOrder(product)}
           ${product.made.length ? productFacts(product) : ''}
+          ${product.benefits ? productBenefits(product) : ''}
           ${product.cat === 'cleanses' ? '<p class="mini">Speak to a doctor first if you are pregnant, breastfeeding, diabetic or on medication.</p>' : ''}
         </div>
       </section>
@@ -47,6 +48,14 @@ const productFacts = (product) => `
     <ul>${product.goodFor.map((item) => `<li><a href="#shop" data-do="shopByFunction" data-arg="${item}">${findFunction(item).name}</a></li>`).join('')}</ul></div>`
       : ''
   }`;
+
+/* The first few benefits show, and See more opens the rest */
+const BENEFITS_SHOWN = 3;
+const productBenefits = ({ benefits }) => `
+  <div class="made benefits"><h2>Benefits</h2>
+    <ul id="benefits">${benefits.map((item, i) => `<li ${i < BENEFITS_SHOWN ? '' : 'hidden'}>${icon('leaf')}${item}</li>`).join('')}</ul>
+    ${benefits.length > BENEFITS_SHOWN ? `<button class="txt" type="button" data-do="toggleBenefits" aria-expanded="false" aria-controls="benefits">See more</button>` : ''}
+  </div>`;
 
 const preOrder = (product) => `
   <a class="btn wide" href="#contact" data-do="askPreOrder" data-arg="${product.id}">Ask about a pre-order ${icon('arrow')}</a>
@@ -106,6 +115,12 @@ function drawChoice() {
 }
 
 Object.assign(Actions, {
+  toggleBenefits(_, button) {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    $$('#benefits li').forEach((item, i) => (item.hidden = !open && i >= BENEFITS_SHOWN));
+    button.setAttribute('aria-expanded', open);
+    button.textContent = open ? 'See less' : 'See more';
+  },
   chooseOption(id) {
     choice.option = id;
     drawChoice();

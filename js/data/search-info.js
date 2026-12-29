@@ -1,8 +1,8 @@
 /* What Google, AI search and link previews say about each page: its title and one or two plain sentences. */
 const PAGE_INFO = {
   home: [
-    'Green Essence | Fresh juice and healthy gifts in Lagos and Abuja',
-    'Cold-pressed juice, wellness shots, smoothies, salads, sea moss and healthy gifts from Green Essence Healthy Lifestyle. Delivery or pickup in Lagos and Abuja, Nigeria.',
+    'Green Essence | Fresh juice and healthy gifts in Lagos',
+    'Cold-pressed juice, wellness shots, smoothies, salads, sea moss and healthy gifts from Green Essence Healthy Lifestyle. Delivery or pickup in Lagos, Nigeria.',
   ],
   menu: [
     'Menu: juices, shots, smoothies, salads and gifts | Green Essence',
@@ -10,23 +10,23 @@ const PAGE_INFO = {
   ],
   shop: [
     'Shop fresh juice, smoothies, salads and sea moss | Green Essence',
-    'Shop everything Green Essence makes, with prices in naira and every ingredient listed. Delivery or pickup in Lagos and Abuja.',
+    'Shop everything Green Essence makes, with prices in naira and every ingredient listed. Delivery or pickup in Lagos.',
   ],
   gifts: [
     'Healthy birthday cakes and gift boxes | Green Essence',
-    `Send a healthy cake or wellness box from ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers in Lagos and Abuja.`,
+    `Send a healthy cake or wellness box from ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers in Lagos.`,
   ],
   story: [
     'Our story | Green Essence Healthy Lifestyle, Nigeria',
-    `Green Essence began in Lagos in ${SETTINGS.since} and now serves Lagos and Abuja. Read our story, vision, mission and values.`,
+    `Green Essence began in Lagos in ${SETTINGS.since}. Read our story, vision, mission and values.`,
   ],
   founder: [
     'Mrs Chiamaka Oragwu Elujoba, founder and CEO | Green Essence',
     'Meet Mrs Chiamaka Oragwu Elujoba, founder and CEO of Green Essence Healthy Lifestyle, widely known as The Wellness Healer.',
   ],
   locations: [
-    'Stores in Lekki, Lagos and Wuse 2, Abuja | Green Essence',
-    `Find Green Essence in Ikate, Lekki, Lagos and Wuse 2, Abuja. Open ${openingHours(STORES[0])}. See addresses, directions and delivery areas.`,
+    'Our store in Lekki, Lagos | Green Essence',
+    `Find Green Essence in Ikate, Lekki, Lagos. Open ${openingHours(STORES[0])}. See the address, directions and delivery areas.`,
   ],
   contact: [
     'Contact and WhatsApp | Green Essence',
@@ -34,7 +34,7 @@ const PAGE_INFO = {
   ],
   faq: [
     'Ordering, delivery and ingredients: your questions | Green Essence',
-    'Answers about ordering, payment, delivery and pickup in Lagos and Abuja, ingredients, allergies, cleanses and healthy gifts.',
+    'Answers about ordering, payment, delivery and pickup in Lagos, ingredients, allergies, cleanses and healthy gifts.',
   ],
   credits: [
     'Photo credits | Green Essence',
@@ -64,10 +64,10 @@ const CATEGORY_LINES = {
 };
 
 function pageInfo(route) {
-  const where = 'Order from Green Essence for delivery or pickup in Lagos and Abuja.';
+  const where = 'Order from Green Essence for delivery or pickup in Lagos.';
   if (route.startsWith('shop/')) {
     const { id, name } = findCategory(route.slice(5));
-    return { title: `${name} in Lagos and Abuja | Green Essence`, description: `${CATEGORY_LINES[id]} ${where}` };
+    return { title: `${name} in Lagos | Green Essence`, description: `${CATEGORY_LINES[id]} ${where}` };
   }
   if (route.startsWith('p-')) {
     const product = findProduct(route.slice(2));

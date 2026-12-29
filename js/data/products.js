@@ -1,6 +1,7 @@
 /* The product range, from the Green Essence menu of 28 December 2026.
    Each product shows img/p_<id>.webp (its photo) and, when it has one, img/<pack>.webp (the product on a clear background).
    options: choices with their own price, such as sizes. price is then the lowest of them.
+   benefits: what it is good for, from the menu, without its claims about illnesses: NAFDAC does not allow those for food.
    ask: a question the customer answers before adding it. required: true means it cannot be skipped.
    preorder: true shows "Pre-order" instead of a price, and it cannot be added to the cart.
    stock: leave it out while it is not being counted. 0 shows as sold out, 6 or fewer shows as low.
@@ -29,6 +30,16 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'All the greens in one bottle, with apple and pear to keep it smooth.',
     made: ['Celery', 'Kale', 'Spinach', 'Cucumber', 'Apple', 'Pear'],
+    benefits: [
+      'High in vitamins C and K',
+      'High in nutrients and low in calories',
+      'Contains antioxidants',
+      'Reduces inflammation',
+      'Aids digestion and weight loss',
+      'Detoxifies the body',
+      'Strengthens immunity',
+      'Good for bone and eye health',
+    ],
     goodFor: ['focus', 'hydration', 'blood', 'vegan'],
     popular: true,
   },
@@ -41,6 +52,16 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Earthy beetroot and carrot, lifted by pineapple, watermelon and ginger.',
     made: ['Beetroot', 'Apple', 'Ginger', 'Pineapple', 'Watermelon', 'Carrot'],
+    benefits: [
+      'Improves blood flow',
+      'Helps detox the liver',
+      'Increases exercise stamina',
+      'A good source of folate and potassium',
+      'Good for heart health',
+      'Relieves muscle soreness',
+      'Keeps the kidneys healthy',
+      'Good for gut health',
+    ],
     goodFor: ['energy', 'blood', 'hydration', 'vegan'],
     popular: true,
   },
@@ -53,6 +74,7 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Bright orange with moringa leaf, for the start of the day.',
     made: ['Orange', 'Moringa', 'And more'],
+    benefits: ['Helps digestion', 'Loaded with nutrients', 'Helps repair damaged tissue', 'Balances hormones'],
     goodFor: ['energy', 'immunity', 'blood'],
     popular: true,
   },
@@ -65,6 +87,13 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Deep red hibiscus, warm with clove and rounded off with pineapple.',
     made: ['Hibiscus', 'Clove', 'Pineapple', 'And more'],
+    benefits: [
+      'Good for the heart and blood vessels',
+      'Supports kidney function',
+      'Improves digestion',
+      'Protects the liver',
+      'Aids weight loss',
+    ],
     goodFor: ['antioxidant', 'skin'],
     popular: true,
   },
@@ -77,6 +106,16 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Three citrus fruits with turmeric and ginger. A bottle full of vitamin C fruit.',
     made: ['Orange', 'Grapefruit', 'Lemon', 'Turmeric', 'Ginger'],
+    benefits: [
+      'Rich in vitamin C',
+      'High in antioxidants',
+      'Boosts your immune system',
+      'Helps protect your cells from damage',
+      'Makes it easier to absorb iron',
+      'Good for eye health',
+      'Good for the skin',
+      'Aids weight loss',
+    ],
     goodFor: ['immunity', 'antioxidant', 'skin', 'vegan'],
   },
   {
@@ -88,6 +127,14 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Tangy tamarind with the warmth of cinnamon.',
     made: ['Tamarind', 'Cinnamon', 'And more'],
+    benefits: [
+      'Great for stomach health',
+      'A rich source of antioxidants',
+      'Good for heart health',
+      'Aids weight loss',
+      'Great for the skin',
+      'Promotes bone health',
+    ],
     goodFor: ['antioxidant'],
   },
   {
@@ -99,6 +146,7 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'A refreshing fruit blend with a crisp citrus and mint finish.',
     made: ['Mint leaf', 'Lemon', 'Pineapple'],
+    benefits: ['Contains vitamin C', 'Supports immunity', 'Supports digestion', 'Adds antioxidants to your day'],
     goodFor: ['focus', 'hydration', 'vegan'],
   },
   {
@@ -110,6 +158,13 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Creamy tigernut milk, sweetened only with dates and coconut.',
     made: ['Tigernuts', 'Dates', 'Coconut'],
+    benefits: [
+      'Rich in calcium',
+      'Strengthens the body’s immune system',
+      'Good for a healthy heart and brain',
+      'Enhances sleep',
+      'Increases libido',
+    ],
     goodFor: ['energy', 'vegan'],
   },
   {
@@ -121,6 +176,7 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Fresh sugarcane sharpened with lemon. An easy lift in the middle of the day.',
     made: ['Sugarcane', 'Lemon', 'And more'],
+    benefits: ['An instant energy booster', 'Improves immunity'],
     goodFor: ['energy', 'hydration'],
   },
   {
@@ -132,6 +188,7 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Mangoes and nothing else. Thick, golden and naturally sweet.',
     made: ['Mango'],
+    benefits: ['Rich in vitamins A, C and E', 'Good for eye health', 'Boosts immunity'],
     goodFor: ['skin', 'immunity', 'vegan'],
   },
   {
@@ -143,6 +200,12 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Pure pressed carrot, a source of vitamin A.',
     made: ['Carrot'],
+    benefits: [
+      'Loaded with vitamins A, C and K',
+      'Helps boost the immune system',
+      'Improves eye health',
+      'A healthy skin glow',
+    ],
     goodFor: ['skin', 'immunity', 'vegan'],
   },
   {
@@ -154,6 +217,12 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Creamy soursop with pineapple, a fruit you do not find in every bottle.',
     made: ['Soursop', 'Pineapple', 'And more'],
+    benefits: [
+      'Loaded with vitamin C and antioxidants',
+      'Boosts the immune system',
+      'Improves eye health',
+      'Relieves stress',
+    ],
     goodFor: ['antioxidant', 'immunity'],
   },
   {
@@ -176,6 +245,7 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Straight coconut water, with its own natural electrolytes.',
     made: ['Coconut water'],
+    benefits: ['Intense hydration with electrolytes', 'Rich in antioxidants'],
     goodFor: ['hydration', 'vegan'],
   },
   {
@@ -187,6 +257,7 @@ const PRODUCTS = [
     size: '250ml bottle',
     text: 'A smooth plant milk with protein, good to have after a workout.',
     made: ['Hemp seed', 'And more'],
+    benefits: ['Contains all the essential amino acids', 'Great after a workout', 'Increases libido'],
     goodFor: ['energy'],
   },
   {
@@ -303,6 +374,13 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Strawberry first, with blueberry behind it.',
     made: ['Strawberry', 'Blueberry', 'And more'],
+    benefits: [
+      'Rich in nutrients',
+      'High in potassium',
+      'Contains healthy fat',
+      'Natural detoxification',
+      'Very good before conception and through pregnancy',
+    ],
     goodFor: ['antioxidant', 'skin'],
     popular: true,
   },
@@ -315,6 +393,13 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Berries, seeds and grains blended with coconut water. Closer to a small meal than a drink.',
     made: ['Blueberry', 'Strawberry', 'Dates', 'Moringa', 'Flaxseed', 'Quinoa', 'Coconut water'],
+    benefits: [
+      'Rich in nutrients',
+      'High in potassium',
+      'Contains healthy fat',
+      'Natural detoxification',
+      'Very good before conception and through pregnancy',
+    ],
     goodFor: ['antioxidant', 'energy', 'focus', 'vegan'],
   },
   {
@@ -326,6 +411,13 @@ const PRODUCTS = [
     size: JUICE_SIZE,
     text: 'Thick and filling, with banana, avocado and yogurt.',
     made: ['Banana', 'Avocado', 'Yogurt', 'And more'],
+    benefits: [
+      'Rich in nutrients',
+      'High in potassium',
+      'Contains healthy fat',
+      'Natural detoxification',
+      'Very good before conception and through pregnancy',
+    ],
     goodFor: ['energy'],
   },
 
@@ -431,6 +523,13 @@ const PRODUCTS = [
     size: 'Sea moss gel, plain or with herbs',
     text: 'Sea moss gel with nothing in the way. Stir a spoon into smoothies, tea or porridge.',
     made: ['Sea moss', 'Herbs, if you choose them'],
+    benefits: [
+      'Contains 92 of the 102 minerals the body needs',
+      'A good source of iodine',
+      'Supports thyroid health',
+      'Supports gut health',
+      'Promotes weight loss',
+    ],
     goodFor: ['skin', 'energy', 'vegan'],
     popular: true,
   },
@@ -445,6 +544,13 @@ const PRODUCTS = [
     size: 'Flavoured sea moss gel',
     text: 'Sea moss gel with creamy soursop.',
     made: ['Sea moss', 'Soursop', 'Herbs, if you choose them'],
+    benefits: [
+      'Contains 92 of the 102 minerals the body needs',
+      'A good source of iodine',
+      'Supports thyroid health',
+      'Supports gut health',
+      'Promotes weight loss',
+    ],
     goodFor: ['skin', 'vegan'],
   },
   {
@@ -458,6 +564,13 @@ const PRODUCTS = [
     size: 'Flavoured sea moss gel',
     text: 'Sea moss gel with the caramel sweetness of dates.',
     made: ['Sea moss', 'Dates', 'Herbs, if you choose them'],
+    benefits: [
+      'Contains 92 of the 102 minerals the body needs',
+      'A good source of iodine',
+      'Supports thyroid health',
+      'Supports gut health',
+      'Promotes weight loss',
+    ],
     goodFor: ['skin', 'energy', 'vegan'],
   },
   {
@@ -471,7 +584,40 @@ const PRODUCTS = [
     size: 'Flavoured sea moss gel',
     text: 'Sea moss gel with strawberry. A gentle one to begin with.',
     made: ['Sea moss', 'Strawberry', 'Herbs, if you choose them'],
+    benefits: [
+      'Contains 92 of the 102 minerals the body needs',
+      'A good source of iodine',
+      'Supports thyroid health',
+      'Supports gut health',
+      'Promotes weight loss',
+    ],
     goodFor: ['skin', 'antioxidant', 'vegan'],
+  },
+  {
+    id: 'sea-moss-shot',
+    cat: 'seamoss',
+    name: 'Sea Moss Shot',
+    price: 2500,
+    options: [
+      ...herbChoices('Plain', [2500, 2700, 2900, 3100, 3300]).map((choice) => ({
+        ...choice,
+        name: choice.name.replace('With', 'Plain with'),
+      })),
+      ...herbChoices('Flavoured', [2800, 2900, 3100, 3300, 3500]).map((choice) => ({
+        ...choice,
+        id: `flavoured-${choice.id}`,
+        name: choice.name.replace('With', 'Flavoured with'),
+      })),
+    ],
+    ask: {
+      label: 'Which flavour or herbs would you like?',
+      hint: 'Name them, or leave the choice to us',
+      unless: 'herbs-0',
+    },
+    size: 'Sea moss shot',
+    text: 'Sea moss in a small bottle, plain or flavoured, with herbs if you like.',
+    made: ['Sea moss', 'Flavour and herbs, if you choose them'],
+    goodFor: ['energy', 'vegan'],
   },
   {
     id: 'sea-moss-blends',
@@ -501,6 +647,7 @@ const PRODUCTS = [
     size: 'Large dispenser bottle, 9.5 pH',
     text: 'Alkaline water in a large bottle for your dispenser at home or at work.',
     made: ['Alkaline water, 9.5 pH'],
+    benefits: ['Anti-ageing', 'Anti-inflammatory', 'Antioxidant'],
     goodFor: ['hydration', 'vegan'],
   },
   {
@@ -529,6 +676,7 @@ const PRODUCTS = [
     size: '250ml or 500ml jar',
     text: 'The everyday base for stews, rice and marinades. Natural, with no MSG.',
     made: ['Ginger', 'Turmeric', 'Garlic', 'Onions'],
+    benefits: ['Natural cooking spices', 'Loaded with antioxidants', 'No MSG'],
     goodFor: ['antioxidant', 'vegan'],
   },
   {
@@ -544,6 +692,7 @@ const PRODUCTS = [
     size: '250ml or 500ml jar',
     text: 'Deep savoury flavour for soups and sauces. Natural, with no MSG.',
     made: ['Crayfish', 'Dried prawns', 'Dry fish', 'Mushrooms'],
+    benefits: ['Natural cooking spices', 'Loaded with antioxidants', 'No MSG'],
     goodFor: [],
   },
   {
@@ -556,6 +705,7 @@ const PRODUCTS = [
     size: '250ml or 500ml jar',
     text: 'Four peppers, for people who like it hot. Natural, with no MSG.',
     made: ['Cayenne', 'Black pepper', 'Cameroon pepper', 'Habanero'],
+    benefits: ['Natural cooking spices', 'Loaded with antioxidants', 'No MSG'],
     goodFor: ['vegan'],
   },
 

@@ -50,7 +50,7 @@ Actions.askProgramme = () => {
 Pages.locations = {
   html: () => `
     <section class="stores-hero"><div class="wrap two">
-      <div class="rv"><h1>${risingWords('Our stores')}</h1><p class="lead">Order ahead and pick up, or have it brought to you anywhere we deliver.</p>
+      <div class="rv"><h1>${risingWords('Our store')}</h1><p class="lead">Order ahead and pick up, or have it brought to you anywhere we deliver.</p>
       <button class="btn" type="button" data-do="openAreaPicker">${icon('pin')}Find my area</button></div>
       <figure class="framed">${picture('x_counter', { alt: 'Two bright green chairs at a wooden counter by the window, with potted plants', first: true })}</figure>
     </div></section>
