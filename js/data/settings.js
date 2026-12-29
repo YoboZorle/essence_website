@@ -77,7 +77,7 @@ const HERO_JUICES = [
     id: 'hibiscus',
     words: ['Hibiscus', 'Clove'],
     glass: 'r_hibiscus',
-    tone: 'pale',
+    tone: 'hibiscus',
     fruit: [
       'c_hibiscus-flower',
       'c_pineapple',
@@ -91,7 +91,7 @@ const HERO_JUICES = [
     id: 'awakening',
     words: ['Awakening', 'Mango'],
     glass: 'r_awakening',
-    tone: 'mint',
+    tone: 'mango',
     fruit: ['c_mango-cut', 'c_mango', 'c_mango-cut', 'c_mango', 'c_mango-cut', 'c_mango'],
   },
   {

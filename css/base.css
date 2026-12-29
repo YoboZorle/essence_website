@@ -13,7 +13,8 @@
   font-display: swap;
 }
 
-/* Colours, type, spacing. Green and white lead everywhere; other colours come only from the food photos. */
+/* Colours, type, spacing. Green and white lead everywhere; other colours come only from the food photos,
+   and from mango and hibiscus, behind the Awakening and Hibiscus bottles on the home page. */
 :root {
   color-scheme: light;
   --leaf: #123d28;
@@ -22,6 +23,8 @@
   --mint: #a9d977;
   --lime: #d5ec8c;
   --pale: #f1f7e2;
+  --mango: #ffdc85;
+  --hibiscus: #f7a8b4;
   --white: #fff;
   --ink: #10291b;
   --soft: #51665a;
@@ -48,6 +51,14 @@
 }
 .tone-pale {
   --c: var(--pale);
+  --i: var(--leaf);
+}
+.tone-mango {
+  --c: var(--mango);
+  --i: var(--leaf);
+}
+.tone-hibiscus {
+  --c: var(--hibiscus);
   --i: var(--leaf);
 }
 .tone-white {
