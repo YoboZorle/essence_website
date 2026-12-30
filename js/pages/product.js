@@ -62,7 +62,7 @@ const preOrder = (product) => `
   <p class="mini">${product.name} is not available right now. Tell us you want it and we will confirm the price and the date.</p>`;
 
 const cakeOrder = (product) => `
-  <a class="btn wide" href="#gifts" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>
+  <a class="btn wide" href="#personalise" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>
   <p class="mini">Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p>`;
 
 /* Sizes, flows or herbs. The price sits on each one when they differ. */

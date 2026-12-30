@@ -1,4 +1,4 @@
-/* Order cards with live progress, used by the account page, and the Track an order page for guests. */
+/* Order cards, used by the account page, and the Track an order page for guests. */
 const formatDate = (time) =>
   new Intl.DateTimeFormat('en-NG', {
     timeZone: SETTINGS.timezone,
@@ -12,24 +12,13 @@ const formatDate = (time) =>
 const orderPlace = (order) =>
   order.mode === 'pickup' ? `Pickup from ${order.storeName}` : `Delivery to ${order.address}, ${order.area}`;
 
-/* data-track marks what refreshes while the page is open */
-const orderSteps = (order) => {
-  const { steps, index, finished } = Orders.progress(order);
-  return `
-    <ol class="steps" data-track="${order.number}" data-step="${index}" style="--done:${index / (steps.length - 1)}">
-      ${steps
-        .map((step, i) => {
-          const status = i < index || finished ? 'passed' : i === index ? 'now' : '';
-          return `<li class="${status}" ${i === index ? 'aria-current="step"' : ''}><i>${status === 'passed' ? icon('check') : ''}</i><b>${step.title}</b><small>${step.text}</small></li>`;
-        })
-        .join('')}
-    </ol>`;
-};
+const orderStatus = (order) =>
+  Orders.isRecent(order) ? '<em class="status active">Sent on WhatsApp</em>' : '<em class="status">Past order</em>';
 
-const orderStatus = (order) => {
-  const { title, finished } = Orders.progress(order);
-  return `<em class="status ${finished ? '' : 'active'}" data-status="${order.number}">${title}</em>`;
-};
+const orderNext = (order) =>
+  Orders.isRecent(order)
+    ? `<p class="order-place">${icon('chat')}<span>We confirm your order and keep you posted in your WhatsApp chat with us.</span></p>`
+    : '';
 
 const knownLines = (order) => order.lines.filter((line) => findProduct(line.id));
 
@@ -47,7 +36,7 @@ const orderCard = (order, { open = false } = {}) => {
         ${orderStatus(order)}<strong>${formatMoney(order.total)}</strong>${icon('down')}
       </summary>
       <div class="order-body">
-        ${orderSteps(order)}
+        ${orderNext(order)}
         <p class="order-place">${icon('pin')}<span>${escapeHTML(orderPlace(order))}</span></p>
         <ul class="lines">${lines.map((line) => cartLine(line, false)).join('')}</ul>
         <div class="order-totals">
@@ -61,18 +50,6 @@ const orderCard = (order, { open = false } = {}) => {
       </div>
     </details>`;
 };
-
-/* Moves the steps along without redrawing the page */
-setInterval(() => {
-  $$('[data-track]').forEach((steps) => {
-    const order = Orders.get(steps.dataset.track);
-    if (!order || Number(steps.dataset.step) === Orders.progress(order).index) return;
-    steps.outerHTML = orderSteps(order);
-    $$(`[data-status="${order.number}"]`).forEach((status) => {
-      status.outerHTML = orderStatus(order);
-    });
-  });
-}, 3000);
 
 Pages.track = {
   html: () => `
@@ -106,7 +83,7 @@ function showTrackedOrder() {
   const order = Orders.find($('#trackNumber').value, $('#trackPhone').value);
   $('#trackError').textContent = order
     ? ''
-    : 'We could not find an order with that number and phone. Check both and try again.';
+    : 'That order is not on this phone or computer. Message us on WhatsApp and we will check it for you.';
   $('#trackResult').innerHTML = order ? orderCard(order, { open: true }) : trackPlaceholder();
 }
 

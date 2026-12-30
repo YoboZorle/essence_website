@@ -1,4 +1,4 @@
-/* Business settings. The future staff dashboard can replace this file with live data. */
+/* Business settings */
 const SETTINGS = {
   /* The live address, such as https://www.example.com with no slash at the end. After changing it, run tools/build.js: link
      previews, the sitemap and the addresses that Google keeps are made from it. */
@@ -13,8 +13,6 @@ const SETTINGS = {
   whatsapp: '2349036620019',
   email: '',
   passwordLength: 8,
-  /* Preview only: minutes after ordering when each tracking step lights up. The real shop sets steps from the dashboard. */
-  previewTrackingMinutes: [0, 1, 2, 4],
   giftMinutes: 50,
   giftFrom: 23500,
   lowStock: 6,

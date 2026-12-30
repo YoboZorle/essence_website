@@ -1,6 +1,6 @@
 # Green Essence website
 
-Version 27, 29 December 2026. Products, prices and product photos come from the Green Essence menu.
+Version 29, 29 December 2026. Products, prices and product photos come from the Green Essence menu.
 
 Plain HTML, CSS and JavaScript. Nothing to install or build to use it: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the
@@ -40,9 +40,11 @@ Each video is Instagram's own player, framed so that only the video shows: Insta
 
 In `js/data/products.js`, `options` lists sizes or herb choices with their own price. `ask` adds a question the customer answers, such as which fruits they want. `preorder: true` shows a product without letting anyone buy it: remove that line from Electrify, and add its `options`, once its prices are confirmed. Add `stock: 12` to a product to count it down.
 
-## Accounts and orders
+## Orders, messages and accounts
 
-This version has no server. Accounts and orders are saved in the visitor's own browser, passwords only as salted hashes, and order steps move on a timer (`previewTrackingMinutes` in the settings). It shows how everything works, but it is not ready for real customers. To go live, replace the functions in `js/core/account.js` and `js/core/orders.js` with calls to a server. The pages do not need to change.
+Checkout writes the order out as a WhatsApp message to the `whatsapp` number in `js/data/settings.js`. The customer presses send, and the shop confirms the order and the payment in the chat. The contact form works the same way. No server is needed. The message is made in `js/core/orders.js`.
+
+Each browser keeps its own copy of the orders and accounts made in it, passwords only as salted hashes. An account made on a phone is not on that person's computer. Stock, prices and delivery fees are the ones in `js/data/`: the dashboard does not change them.
 
 ## Swapping in your own photos
 
@@ -93,4 +95,4 @@ The Shop menu and "Everything on the shelf" use `img/m_<category id>.webp` (610 
 - Stock, delivery areas and fees, and the email address.
 - Fruit, cake and background photos are by other people, under the Creative Commons Attribution 2.0 licence, which allows business use as long as the Photo credits page stays.
 - The founder's story leaves out the names of illnesses, because food adverts in Nigeria may not claim to prevent, treat or cure disease.
-- Checkout, tracking and the contact form do not reach the shop yet.
+- Bank transfer is the only payment shown at checkout. To offer others, change `PAYMENTS` in `js/pages/checkout.js` and the answer in `js/data/faq.js`.

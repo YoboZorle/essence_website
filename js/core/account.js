@@ -1,6 +1,5 @@
 /* Customer accounts.
-   Preview: accounts are kept in this browser only, and passwords are stored as salted hashes, never as text.
-   When the shop is connected, replace these functions with calls to the server. The pages stay as they are.
+   They are kept in the customer's own browser only, and passwords are stored as salted hashes, never as text.
    Every function that can fail throws an Error whose message can be shown to the customer. */
 const Account = (() => {
   const accounts = savedRecord('ge-accounts-1', []);

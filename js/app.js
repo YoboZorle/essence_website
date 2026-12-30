@@ -31,7 +31,7 @@ const Router = (() => {
     if (first) keepAndFill(app, content);
     else app.innerHTML = content;
     app.dataset.page = page.name;
-    document.body.toggleAttribute('data-hide-whatsapp', page.name === 'checkout');
+    document.body.toggleAttribute('data-hide-whatsapp', ['checkout', 'personalise'].includes(page.name));
     document.body.classList.toggle('dark-top', header === 'on-dark');
     document.body.classList.toggle('solid-top', header === 'solid');
     describe();
@@ -297,7 +297,7 @@ DeliveryLocation.start();
 
 /* The offer opens on each page load, except where it would interrupt an order.
    The delivery location bar waits until the offer is closed. */
-if (['checkout', 'gifts', 'account', 'track'].includes(Router.current)) {
+if (['checkout', 'gifts', 'personalise', 'account', 'track'].includes(Router.current)) {
   LocationBar.allow();
 } else {
   setTimeout(() => {

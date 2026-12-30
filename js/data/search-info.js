@@ -16,6 +16,7 @@ const PAGE_INFO = {
     'Healthy birthday cakes and gift boxes | Green Essence',
     `Send a healthy cake or wellness box from ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers in Lagos.`,
   ],
+  personalise: ['Personalise your gift | Green Essence', 'Write the card and choose when your healthy gift arrives.'],
   story: [
     'Our story | Green Essence Healthy Lifestyle, Nigeria',
     `Green Essence began in Lagos in ${SETTINGS.since}. Read our story, vision, mission and values.`,

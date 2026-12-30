@@ -8,6 +8,7 @@ const PAGE_PATHS = {
   menu: 'menu',
   shop: 'shop',
   gifts: 'gifts',
+  personalise: 'gifts/personalise',
   story: 'our-story',
   founder: 'founder',
   locations: 'stores',

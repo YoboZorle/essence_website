@@ -8,14 +8,17 @@ const FAQ = [
         question: 'How do I place an order?',
         home: true,
         answer:
-          'Add what you like to your cart, open the cart and go to checkout. Choose delivery or pickup, add your details and pay. You do not need an account.',
+          'Add what you like to your cart, open the cart and go to checkout. Choose delivery or pickup, add your details and tap Order on WhatsApp. WhatsApp opens with your order written out: press send, and we confirm it. You do not need an account.',
       },
       {
         question: 'Do I need an account?',
         answer:
-          'No. An account is useful if you order often: it keeps your order history, saves your addresses, and lets you order the same things again in one tap.',
+          'No. An account is useful if you order often from the same phone or computer: it keeps your order history, saves your addresses, and lets you order the same things again in one tap.',
       },
-      { question: 'How can I pay?', answer: 'Checkout offers card, bank transfer and USSD.' },
+      {
+        question: 'How can I pay?',
+        answer: 'By bank transfer. We send you the account number on WhatsApp when we confirm your order.',
+      },
       {
         question: 'Can you make a juice just for me?',
         answer:
@@ -35,7 +38,7 @@ const FAQ = [
         question: 'How do I track my order?',
         home: true,
         answer:
-          'Open <a href="#track">Track an order</a> and enter your order number with the phone number you used. If you are logged in, your orders are already on <a href="#account">your account</a>.',
+          'We keep you posted in your WhatsApp chat with us. To see what you ordered, open <a href="#track">Track an order</a> on the same phone or computer.',
       },
       {
         question: 'When are you open?',
@@ -48,7 +51,7 @@ const FAQ = [
       {
         question: 'What happens to my location?',
         answer:
-          'It is used on your own phone or computer to find the nearest delivery area. We save the name of the area, never your exact position.',
+          'It is used on your own phone or computer to find the nearest delivery area. We save the name of the area, never your exact position. At checkout you can choose to add your exact spot to your order for the rider.',
       },
     ],
   },

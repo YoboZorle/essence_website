@@ -13,8 +13,8 @@ const FirstScreen = (() => {
   };
   const shop = saved('ge-shop-2') || {};
   const count = (shop.cart || []).reduce((sum, line) => sum + line.qty, 0);
-  /* These two look different for someone who has an account or a cart, so they wait for the script */
-  const personal = { account: Boolean(saved('ge-session-1')), checkout: count > 0 };
+  /* These look different for someone who has an account, a cart or a gift under way, so they wait for the script */
+  const personal = { personalise: Boolean(shop.cake), account: Boolean(saved('ge-session-1')), checkout: count > 0 };
 
   let started = false; // true once the site's own script has taken over
   let shown = '';

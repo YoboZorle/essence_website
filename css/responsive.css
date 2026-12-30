@@ -474,7 +474,54 @@
   .extras {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .summary,
+  /* On phones the card shows first, and the total stays at the bottom of the screen */
+  .build {
+    padding: 92px 0 0;
+  }
+  .summary {
+    display: contents;
+  }
+  .gift-card {
+    order: -1;
+    aspect-ratio: 2.8;
+    margin-inline: 6px;
+  }
+  .gift-card #cardMessage {
+    padding-right: 36px;
+  }
+  .totals {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 calc(var(--g) * -1);
+    padding: 12px var(--g) max(12px, env(safe-area-inset-bottom));
+    background: #fff;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 20px;
+  }
+  #cakeLines {
+    display: none;
+  }
+  .totals > .tot {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+    line-height: 1.2;
+  }
+  .totals .btn {
+    width: auto;
+    margin: 0;
+  }
+  .totals .err {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin: 0;
+  }
+  .totals .err:not(:empty) {
+    margin-bottom: 8px;
+  }
   .order-summary {
     position: static;
   }
@@ -730,6 +777,9 @@
 }
 
 @media (max-width: 560px) {
+  .gift-card {
+    aspect-ratio: 2;
+  }
   .stick h2 i {
     display: block;
     height: 0;
@@ -894,6 +944,18 @@
 
 /* narrow phones */
 @media (max-width: 380px) {
+  .gift-steps {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .gift-steps li {
+    gap: 5px;
+  }
+  .gift-steps span {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
   .offer-photo {
     height: min(30dvh, 240px);
   }
@@ -996,6 +1058,43 @@
 }
 
 /* short phones: smaller juice pictures, so they stay below the words */
+/* The same on a small laptop screen */
+@media (min-width: 821px) and (min-height: 561px) and (max-height: 820px) {
+  .cakes {
+    padding: 78px 0 18px;
+  }
+  .cakes-top h1 {
+    font-size: min(9.2vw, 12svh);
+  }
+  #cakeRow {
+    padding-bottom: 12px;
+  }
+  .cake-next {
+    margin-top: 12px;
+  }
+}
+
+/* The gift, its name and the button share a small phone screen */
+@media (max-width: 820px) and (max-height: 740px) and (orientation: portrait) {
+  .cakes {
+    padding: 74px 0 18px;
+  }
+  .cakes-top .gift-steps {
+    margin-bottom: 6px;
+  }
+  .cakes-top p {
+    margin-top: 6px;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+  #cakeRow {
+    --sw: 26svh;
+    padding-block: 34px 12px;
+  }
+  .cake-next {
+    margin-top: 12px;
+  }
+}
 @media (max-width: 820px) and (max-height: 640px) and (orientation: portrait) {
   .hero {
     min-height: 580px;

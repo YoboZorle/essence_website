@@ -118,9 +118,14 @@ Pages.contact = {
       event.preventDefault();
       const missing = $$('#contactForm input, #contactForm textarea').find((field) => !field.value.trim());
       missing?.focus();
-      $('#contactNote').textContent = missing
-        ? 'Please fill in your name, how to reach you, and a message.'
-        : 'This is a preview, so nothing was sent. The form starts delivering messages once the site is connected.';
+      if (missing) {
+        $('#contactNote').textContent = 'Please fill in your name, how to reach you, and a message.';
+        return;
+      }
+      const read = (id) => $(`#${id}`).value.trim();
+      const text = `${read('contactTopic')}\n\n${read('contactMessage')}\n\n${read('contactName')}, ${read('contactReply')}`;
+      $('#contactNote').textContent = 'WhatsApp opens with your message ready. Press send there.';
+      window.open(whatsappLink(text), '_blank', 'noopener');
     };
   },
 };

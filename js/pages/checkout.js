@@ -1,10 +1,6 @@
-/* Checkout: delivery or pickup, details, payment choice, and the confirmation. */
-const PAYMENTS = [
-  { id: 'card', name: 'Card', text: 'Visa, Mastercard, Verve' },
-  { id: 'transfer', name: 'Bank transfer', text: 'Account number shown next' },
-  { id: 'ussd', name: 'USSD', text: 'Pay from your phone' },
-];
-let riderPin = null; // exact point for the rider, kept in memory only and never saved
+/* Checkout: delivery or pickup, details, and sending the order to the shop on WhatsApp. */
+const PAYMENTS = [{ id: 'transfer', name: 'Bank transfer', text: 'We send you the account number on WhatsApp' }];
+let riderPin = null; // exact point for the rider, sent with this order only and never saved
 
 const radioCard = (group, value, title, text, checked) => `
   <label><input type="radio" name="${group}" value="${value}" ${checked ? 'checked' : ''}><span><b>${title}</b><small>${text}</small></span></label>`;
@@ -75,7 +71,7 @@ const checkoutForm = () => `
           <div><label for="orderEmail">Email (optional)</label><input id="orderEmail" type="email" data-remember="email" autocomplete="email"></div>
         </div>
       </fieldset>
-      <fieldset><legend>Payment</legend><div class="options three">
+      <fieldset><legend>Payment</legend><div class="options">
         ${PAYMENTS.map((item, i) => radioCard('payment', item.id, item.name, item.text, i === 0)).join('')}
       </div></fieldset>
     </form>
@@ -83,7 +79,7 @@ const checkoutForm = () => `
       <h2>Your order</h2><ul class="lines" id="orderLines"></ul><div id="orderTotals"></div>
       <button class="btn wide" type="button" id="placeOrder" data-do="placeOrder"></button>
       <p class="err" id="orderError" role="alert"></p>
-      <small>Preview only. No payment is taken and no order is sent.</small>
+      <small>WhatsApp opens with your order ready. Press send there, and we confirm it with you.</small>
     </aside>
   </section>`;
 
@@ -125,7 +121,7 @@ function drawTotals() {
     <p><span>Subtotal</span><b>${formatMoney(Cart.subtotal())}</b></p>
     <p><span>${pickup ? 'Pickup' : 'Delivery'}</span><b>${fee === null ? 'Choose an area' : fee ? formatMoney(fee) : 'Free'}</b></p>
     <p class="tot"><span>Total</span><b>${total}</b></p>`;
-  $('#placeOrder').textContent = `Pay ${total}`;
+  $('#placeOrder').textContent = 'Order on WhatsApp';
 }
 
 /* ---------- exact location for the rider ---------- */
@@ -208,32 +204,34 @@ function placeOrder() {
     total: Cart.subtotal() + fee,
   });
   state.lastOrder = { number: order.number, phone: order.phone };
+  const message = Orders.message(order, riderPin);
   riderPin = null;
-  accountTab = 'overview'; // so that Track this order opens on it
+  accountTab = 'overview'; // so that See this order opens on it
   Cart.clear();
-  $('#app').innerHTML = confirmation(order);
+  window.open(whatsappLink(message), '_blank', 'noopener');
+  $('#app').innerHTML = confirmation(order, message);
   drawCart();
   scrollTo({ top: 0, behavior: 'instant' });
   $('#app').focus({ preventScroll: true });
 }
 
-function confirmation(order) {
+/* WhatsApp can fail to open by itself, so the button is always there */
+function confirmation(order, message) {
   const photos = [...new Set(order.lines.map((line) => line.id))].slice(0, 5);
   const account = Account.current();
   return `
     <section class="done">
       <div class="hopping" aria-hidden="true">${photos.map((id, i) => `<span style="--n:${i}">${picture(packOf(findProduct(id)), { eager: true })}</span>`).join('')}</div>
-      <h1>Thank you, ${escapeHTML(order.name.split(' ')[0])}</h1>
-      <p class="lead">Your order number is <b>${order.number}</b>. This is a preview, so no payment was taken and nothing was sent.</p>
+      <h1>Almost done, ${escapeHTML(order.name.split(' ')[0])}</h1>
+      <p class="lead">Press send in WhatsApp to place order <b>${order.number}</b>. We confirm it there and tell you how to pay.</p>
       <div class="slip">
-        ${orderSteps(order)}
         <p class="order-place">${icon('pin')}<span>${escapeHTML(orderPlace(order))}</span></p>
         <ul class="lines">${order.lines.map((line) => cartLine(line, false)).join('')}</ul>
         <p class="tot"><span>Total</span><b>${formatMoney(order.total)}</b></p>
       </div>
       <div class="row">
-        <a class="btn" href="${account ? '#account' : '#track'}">Track this order ${icon('arrow')}</a>
-        ${account ? '<a class="btn alt" href="#shop">Keep shopping</a>' : '<a class="btn alt" href="#account" data-do="openEntry" data-arg="signup">Create an account to keep it</a>'}
+        <a class="btn" href="${escapeHTML(whatsappLink(message))}" target="_blank" rel="noopener">Open WhatsApp ${icon('arrow')}</a>
+        <a class="btn alt" href="${account ? '#account' : '#track'}">See this order</a>
       </div>
     </section>`;
 }

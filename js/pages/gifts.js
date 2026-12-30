@@ -1,4 +1,4 @@
-/* Healthy Gifts: pick a cake or gift box, choose the occasion, personalise it, add it to the cart.
+/* Healthy Gifts, step 1 of 3: choose a cake or gift box. Step 2 is personalise.js, step 3 is the checkout.
    "cake" in the names below means whichever gift is picked. */
 const CAKE_ORDER = [
   'cupcake-box',
@@ -9,28 +9,44 @@ const CAKE_ORDER = [
   'bento-pack',
   'wellness-box',
 ];
-const CAKE_EXTRAS = ['restore', 'hibiscus', 'ginger-shot', 'strawberry-smoothie'];
-/* Gifts go out while the stores are open */
-const { open: OPENS, close: CLOSES } = STORES[0];
-const MESSAGE_LENGTH = 46;
 const cake = state.cake;
 let cakeSparkler = null;
+let changingGift = false; // true while they swap the gift but keep the card they wrote
+
+/* A gift that is already in the cart stays as it is, and the next one starts with an empty card */
+function freshCard() {
+  if (cake.editing) Object.assign(cake, { ...DEFAULT_CAKE, id: cake.id, from: cake.from });
+}
 
 Pages.gifts = {
   header: 'on-dark',
-  html: () => cakePicker() + occasionSection() + cakeForm() + cakeTimeline(),
+  html: () => cakePicker() + occasionSection() + cakeTimeline(),
   start(root) {
+    if (!changingGift) freshCard();
+    changingGift = false;
     startCakePicker(root);
-    startCakeForm(root);
     showOccasion(cake.occasion, { animate: false });
-    drawCake();
+    drawPickedCake();
   },
 };
+
+/* Where they are: choose, personalise, checkout */
+const giftSteps = (now) => `
+  <ol class="gift-steps" aria-label="Steps">${['Choose', 'Personalise', 'Checkout']
+    .map((name, i) => `<li ${i + 1 === now ? 'aria-current="step"' : ''}><span>${i + 1}</span>${name}</li>`)
+    .join('')}</ol>`;
+
+function drawPickedCake() {
+  saveState();
+  const product = findProduct(cake.id);
+  $('#cakeName').innerHTML = `<b>${product.name}</b><span>${formatMoney(product.price)}, ${product.size}</span>`;
+  if (cakeSparkler) cakeSparkler.lit = cake.sparklers;
+}
 
 /* ---------- 3D row of cakes ---------- */
 const cakePicker = () => `
   <section class="cakes">
-    <div class="cakes-top"><h1>${risingWords('Healthy Gifts')}</h1>
+    <div class="cakes-top">${giftSteps(1)}<h1>${risingWords('Healthy Gifts')}</h1>
       <p>Healthy cakes and wellness boxes from ${formatMoney(SETTINGS.giftFrom)}. Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p></div>
     <div id="cakeRow" tabindex="0" role="group" aria-label="Choose a gift">
       ${CAKE_ORDER.map((id) => `<button type="button" class="cake-slide" data-do="pickCake" data-arg="${id}">${picture(`p_${id}`, { alt: findProduct(id).name, eager: true })}</button>`).join('')}
@@ -41,6 +57,7 @@ const cakePicker = () => `
       <p id="cakeName" aria-live="polite"></p>
       <button type="button" class="ico" data-do="stepCake" data-arg="1" aria-label="Next gift">${icon('arrow')}</button>
     </div>
+    <a class="btn lime cake-next" href="#personalise">Personalise this gift ${icon('arrow')}</a>
   </section>`;
 
 function startCakePicker(root) {
@@ -69,7 +86,7 @@ function startCakePicker(root) {
     if (nearest.slide.classList.contains('on')) return;
     slides.forEach((slide) => slide.classList.toggle('on', slide === nearest.slide));
     cake.id = nearest.slide.dataset.arg;
-    drawCake();
+    drawPickedCake();
   };
   row.addEventListener(
     'scroll',
@@ -111,126 +128,21 @@ function showOccasion(id, { animate = true } = {}) {
   const occasion = OCCASIONS.find((item) => item.id === id);
   cake.occasion = id;
   selectTab('occasionPanel', id, animate);
-  $('#occasionPanel').innerHTML = `
+  $('#occasionPanel').innerHTML = withAddresses(`
     <p class="occasion-line">${occasion.line}</p>
     <div class="trio">${occasion.picks
       .map(findProduct)
       .map(
         (product) => `
-      <button type="button" class="pick" data-do="chooseCake" data-arg="${product.id}">${picture(photoOf(product))}<span><b>${product.name}</b>${formatMoney(product.price)}</span></button>`,
+      <a class="pick" href="#personalise" data-do="chooseCake" data-arg="${product.id}">${picture(photoOf(product))}<span><b>${product.name}</b>${formatMoney(product.price)}</span></a>`,
       )
       .join('')}
-    </div>`;
+    </div>`);
   if (!animate) return;
-  cake.message = occasion.message;
-  $('#cakeMessage').value = occasion.message;
-  drawCake();
-  Motion.enter($$('.pick'), 'translateY(60px) scale(.92)');
-}
-
-/* ---------- make it theirs ---------- */
-const cakeForm = () => `
-  <section class="band build" id="build"><div class="wrap build-grid">
-    <form id="cakeForm" novalidate>
-      <h2>Make it theirs</h2>
-      <div class="f2">
-        <div><label for="cakeTo">Their name</label><input id="cakeTo" data-cake="to" maxlength="30" autocomplete="off" placeholder="Ada"></div>
-        <div><label for="cakeFrom">From</label><input id="cakeFrom" data-cake="from" maxlength="30" autocomplete="off" placeholder="Tobi"></div>
-      </div>
-      <div><label for="cakeMessage">Message on the card</label><input id="cakeMessage" data-cake="message" maxlength="${MESSAGE_LENGTH}" autocomplete="off"><small id="messageLeft"></small></div>
-      <fieldset><legend>When should it arrive?</legend>
-        <div class="seg"><button type="button" data-do="cakeWhen" data-arg="asap">As soon as possible</button><button type="button" data-do="cakeWhen" data-arg="later">Pick a day</button></div>
-        <div class="f2" id="cakeLater">
-          <div><label for="cakeDate">Day</label><input id="cakeDate" data-cake="date" type="date"></div>
-          <div><label for="cakeTime">Time</label><input id="cakeTime" data-cake="time" type="time" min="${clockTime(OPENS)}" max="${clockTime(CLOSES)}"></div>
-        </div>
-      </fieldset>
-      <fieldset><legend>Add something healthy</legend>
-        <div class="extras">${CAKE_EXTRAS.map(findProduct)
-          .map(
-            (product) => `
-          <label><input type="checkbox" value="${product.id}" id="extra-${product.id}">${picture(photoOf(product))}<span>${product.name}<b>${formatMoney(product.price)}</b></span></label>`,
-          )
-          .join('')}
-        </div>
-      </fieldset>
-      <label class="check"><input type="checkbox" id="cakeSparklers"><span></span>Include sparklers, free</label>
-    </form>
-    <div class="summary">
-      <div class="gift-card"><p id="cardTo"></p><p id="cardMessage"></p><p id="cardFrom"></p></div>
-      <div class="totals">
-        <p><span id="cakeSummary"></span><b id="cakePrice"></b></p><p><span>Delivery</span><b>Free</b></p>
-        <p class="tot"><span>Total</span><b id="cakeTotal"></b></p>
-        <button class="btn wide" type="button" data-do="addCake">Add to cart ${icon('arrow')}</button>
-        <p class="err" id="cakeError" role="alert"></p>
-      </div>
-    </div>
-  </div></section>`;
-
-function startCakeForm(root) {
-  if (!cake.date || cake.date < dateFromToday(0) || !isWorkingDay(cake.date))
-    cake.date = dateFromToday(daysUntilWork(1));
-  $('#cakeDate').min = dateFromToday(0);
-  $$('[data-cake]', root).forEach((input) => {
-    input.value = cake[input.dataset.cake];
-    input.oninput = () => {
-      cake[input.dataset.cake] = input.value;
-      drawCake();
-    };
-  });
-  $('#cakeSparklers').checked = cake.sparklers;
-  $('#cakeSparklers').onchange = (event) => {
-    cake.sparklers = event.target.checked;
-    drawCake();
-  };
-  const extras = $$('.extras input', root);
-  extras.forEach((box) => {
-    box.checked = cake.extras.includes(box.value);
-    box.onchange = () => {
-      cake.extras = extras.filter((item) => item.checked).map((item) => item.value);
-      drawCake();
-    };
-  });
-  $('#cakeForm').onsubmit = (event) => event.preventDefault();
-}
-
-function drawCake() {
+  /* Words they wrote themselves stay */
+  if (!cake.message || OCCASIONS.some(({ message }) => message === cake.message)) cake.message = occasion.message;
   saveState();
-  if (!$('#cakeName')) return;
-  const product = findProduct(cake.id);
-  const total = formatMoney(product.price + Cart.extrasPrice(cake.extras));
-  $('#cakeName').innerHTML = `<b>${product.name}</b><span>${formatMoney(product.price)}, ${product.size}</span>`;
-  $('#cardTo').textContent = cake.to ? `Dear ${cake.to},` : 'Dear friend,';
-  $('#cardMessage').textContent = cake.message || 'Your message here';
-  $('#cardFrom').textContent = cake.from ? `Love, ${cake.from}` : '';
-  $('#messageLeft').textContent = `${MESSAGE_LENGTH - cake.message.length} characters left`;
-  $('#cakeSummary').textContent =
-    product.name + (cake.extras.length ? ` and ${plural(cake.extras.length, 'extra')}` : '');
-  $('#cakePrice').textContent = total;
-  $('#cakeTotal').textContent = total;
-  $('#cakeLater').hidden = cake.when !== 'later';
-  $('#cakeError').textContent = '';
-  $$('[data-do=cakeWhen]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.arg === cake.when));
-  if (cakeSparkler) cakeSparkler.lit = cake.sparklers;
-}
-
-/* Returns what is wrong with the delivery time, or an empty string */
-function cakeTimeProblem() {
-  const now = nigeriaNow();
-  const giftHours = SETTINGS.giftMinutes / 60;
-  if (cake.when === 'asap') {
-    const inTime = now.hour >= OPENS && now.hour + giftHours <= CLOSES;
-    return isWorkingDay(now.date) && inTime
-      ? ''
-      : `We cannot send a gift right now. Choose “Pick a day”. We are open ${openingHours(STORES[0])}.`;
-  }
-  if (!cake.date || cake.date < now.date) return 'Choose a day from today onwards.';
-  if (!isWorkingDay(cake.date)) return `We are closed on that day. We are open ${openingHours(STORES[0])}.`;
-  if (!cake.time || cake.time < clockTime(OPENS) || cake.time > clockTime(CLOSES))
-    return `Choose a time between ${formatHour(OPENS)} and ${formatHour(CLOSES)}.`;
-  const [hour, minute] = cake.time.split(':').map(Number);
-  const tooSoon = cake.date === now.date && hour + minute / 60 < now.hour + giftHours;
-  return tooSoon ? `That is too soon for today. Allow at least ${SETTINGS.giftMinutes} minutes.` : '';
+  Motion.enter($$('.pick'), 'translateY(60px) scale(.92)');
 }
 
 const cakeTimeline = () => `
@@ -249,30 +161,15 @@ Object.assign(Actions, {
     const next = (CAKE_ORDER.indexOf(cake.id) + Number(step) + CAKE_ORDER.length) % CAKE_ORDER.length;
     scrollToCake(CAKE_ORDER[next]);
   },
-  /* From an occasion: select the cake and move down to the form */
+  /* From an occasion: remember the gift, then the link opens the next step */
   chooseCake(id) {
-    scrollToCake(id, 'instant');
-    $('#build').scrollIntoView({ behavior: Motion.behavior });
-  },
-  /* From a product card or page: remember the cake, then the link opens this page */
-  startCake(id) {
     cake.id = id;
     saveState();
   },
+  /* From a product card or page, straight to the next step */
+  startCake(id) {
+    freshCard();
+    Actions.chooseCake(id);
+  },
   showOccasion: (id) => showOccasion(id),
-  cakeWhen(when) {
-    cake.when = when;
-    drawCake();
-  },
-  addCake() {
-    const problem = cakeTimeProblem();
-    $('#cakeError').textContent = problem;
-    if (problem) return;
-    const { id, extras, to, from, message, sparklers, when, date, time } = cake;
-    const product = findProduct(id);
-    const details = { to: to.trim(), from: from.trim(), message: message.trim(), sparklers, when, date, time };
-    if (!Cart.add(id, { extras: [...extras], cake: details }))
-      return toast(`Only ${product.stock} ${product.name} left today`);
-    celebrateAdd(product, $('.cake-slide.on img'));
-  },
 });

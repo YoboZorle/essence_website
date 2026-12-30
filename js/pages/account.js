@@ -47,7 +47,7 @@ const entry = () => `
   <section class="entry">
     <div class="entry-photo">${picture('f_garden-glass', { alt: 'A glass of green juice in a garden', eager: true })}
       <div><h1>${risingWords('Your orders, in one place')}</h1>
-        <ul><li>${icon('check')}Track every order as it moves</li><li>${icon('check')}See your history and order again</li><li>${icon('check')}Save your addresses for faster checkout</li></ul></div>
+        <ul><li>${icon('check')}Keep every order in one place</li><li>${icon('check')}See your history and order again</li><li>${icon('check')}Save your addresses for faster checkout</li></ul></div>
     </div>
     <div class="entry-form">
       <div class="seg" role="group" aria-label="Log in or sign up">
@@ -55,7 +55,7 @@ const entry = () => `
         <button type="button" data-do="chooseEntry" data-arg="signup" aria-pressed="${entryForm === 'signup'}">Sign up</button>
       </div>
       ${entryForm === 'login' ? loginForm() : signupForm()}
-      <p class="mini">Preview: your account is saved in this browser only, so please use a password you do not use anywhere else.</p>
+      <p class="mini">Your account is kept on this phone or computer only. Please use a password you do not use anywhere else.</p>
       <p class="mini">Ordered without an account? <a href="#track">Track an order</a></p>
     </div>
   </section>`;
@@ -119,7 +119,7 @@ const ACCOUNT_TABS = [
   { id: 'details', name: 'My details', html: () => detailsTab() },
 ];
 
-const activeOrders = () => Orders.mine().filter((order) => !Orders.progress(order).finished);
+const activeOrders = () => Orders.mine().filter(Orders.isRecent);
 
 function dashboard() {
   const account = Account.current();
@@ -166,12 +166,12 @@ function overviewTab() {
   const spent = orders.reduce((sum, order) => sum + order.total, 0);
   const tiles = [
     [orders.length, orders.length === 1 ? 'order placed' : 'orders placed'],
-    [active.length, 'on the go now'],
+    [active.length, 'in the last day'],
     [formatMoney(spent), 'spent with us'],
   ];
   return `
     <div class="stat-tiles">${tiles.map(([value, label]) => `<p><b>${value}</b>${label}</p>`).join('')}</div>
-    ${active.length ? `<h2>Happening now</h2><div class="order-list">${active.map((order, i) => orderCard(order, { open: i === 0 })).join('')}</div>` : ''}
+    ${active.length ? `<h2>Recent orders</h2><div class="order-list">${active.map((order, i) => orderCard(order, { open: i === 0 })).join('')}</div>` : ''}
     ${orders.length && !active.length ? `<h2>Your last order</h2><div class="order-list">${orderCard(orders[0])}</div>` : ''}
     ${orders.length ? '' : noOrders()}`;
 }
@@ -182,8 +182,8 @@ const noOrders = () => `
 
 const ORDER_FILTERS = {
   all: ['All', () => true],
-  active: ['On the go', (order) => !Orders.progress(order).finished],
-  finished: ['Finished', (order) => Orders.progress(order).finished],
+  active: ['Recent', Orders.isRecent],
+  finished: ['Past', (order) => !Orders.isRecent(order)],
 };
 
 function ordersTab() {
@@ -288,7 +288,7 @@ Object.assign(Actions, {
     button.textContent = show ? 'Hide' : 'Show';
     button.setAttribute('aria-pressed', show);
   },
-  forgotPassword: () => toast('Reset links will arrive by email once the shop is connected'),
+  forgotPassword: () => toast('Your account is only on this device. Message us on WhatsApp for help with an order'),
   logOut() {
     Account.logOut();
     clearPersonalDetails();

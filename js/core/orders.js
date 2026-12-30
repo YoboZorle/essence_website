@@ -1,24 +1,8 @@
-/* Orders and their progress.
-   Preview: orders are kept in this browser and the steps move on a timer. When the shop is connected,
-   replace the functions in this file with calls to the server. The pages stay as they are. */
+/* Orders. An order goes to the shop as a WhatsApp message, written here from the checkout. The customer presses send.
+   This browser keeps a copy, so the customer can look back at it, order the same again, or send the message once more. */
 const Orders = (() => {
   const saved = savedRecord('ge-orders-1', []);
-  const MINUTE = 60 * 1000;
-
-  const STEPS = {
-    delivery: [
-      { title: 'Order received', text: 'We have your order.' },
-      { title: 'Being prepared', text: 'The kitchen is making it fresh.' },
-      { title: 'On the way', text: 'A rider has it.' },
-      { title: 'Delivered', text: 'Enjoy.' },
-    ],
-    pickup: [
-      { title: 'Order received', text: 'We have your order.' },
-      { title: 'Being prepared', text: 'The kitchen is making it fresh.' },
-      { title: 'Ready to collect', text: 'It is waiting for you at the store.' },
-      { title: 'Collected', text: 'Enjoy.' },
-    ],
-  };
+  const DAY = 24 * 60 * 60 * 1000;
 
   /* No letters or numbers that look alike, so it is easy to read out on a call */
   function newNumber() {
@@ -34,25 +18,54 @@ const Orders = (() => {
     return order;
   }
 
-  /* A cake booked for a later day starts moving shortly before its time */
-  function startsAt(order) {
-    const booked = order.lines.map((line) => line.cake).find((cake) => cake?.when === 'later');
-    if (!booked) return order.placedAt;
-    const due = new Date(`${booked.date}T${booked.time}:00+01:00`).getTime();
-    return Math.max(order.placedAt, due - SETTINGS.giftMinutes * MINUTE);
+  /* One product of an order, with everything the kitchen has to know */
+  function lineText(line) {
+    const product = findProduct(line.id);
+    const kind = product.options ? findOption(product, line.option).name : product.size;
+    const extras = line.extras.map(findProduct).filter(Boolean);
+    const { cake } = line;
+    return [
+      `${line.qty} x ${product.name}${kind ? ` (${kind})` : ''}: ${formatMoney(Cart.linePrice(line) * line.qty)}`,
+      extras.length && `Plus ${extras.map(({ name }) => name).join(', ')}`,
+      line.note && `Note: ${line.note}`,
+      cake && (cake.when === 'later' ? `For ${cake.date} at ${cake.time}` : 'As soon as possible'),
+      cake?.to && `To: ${cake.to}`,
+      cake?.phone && `Their phone: ${cake.phone}`,
+      cake?.from && `From: ${cake.from}`,
+      cake?.message && `Card: ${cake.message}`,
+      cake && (cake.sparklers ? 'With sparklers' : 'No sparklers'),
+    ]
+      .filter(Boolean)
+      .join('\n   ');
   }
 
-  function progress(order) {
-    const steps = STEPS[order.mode];
-    const minutes = (Date.now() - startsAt(order)) / MINUTE;
-    const reached = SETTINGS.previewTrackingMinutes.filter((after) => minutes >= after).length;
-    const index = Math.max(0, reached - 1);
-    return { steps, index, title: steps[index].title, finished: index === steps.length - 1 };
+  /* The WhatsApp message. Stars make a line bold there. pin is the exact spot, when the customer chose to add it. */
+  function message(order, pin = null) {
+    const place =
+      order.mode === 'pickup' ? `Pickup from ${order.storeName}` : `Delivery to ${order.address}, ${order.area}`;
+    return [
+      `*Order ${order.number}*`,
+      [order.name, order.phone, order.email].filter(Boolean).join(', '),
+      [
+        place,
+        pin && `Map: https://maps.google.com/?q=${pin.lat.toFixed(5)},${pin.lng.toFixed(5)}`,
+        order.mode === 'delivery' && order.note && `Note for the rider: ${order.note}`,
+      ]
+        .filter(Boolean)
+        .join('\n'),
+      order.lines
+        .filter((line) => findProduct(line.id))
+        .map(lineText)
+        .join('\n'),
+      `${order.mode === 'pickup' ? 'Pickup' : 'Delivery'}: ${order.fee ? formatMoney(order.fee) : 'Free'}\n*Total: ${formatMoney(order.total)}*`,
+    ].join('\n\n');
   }
 
   return {
     create,
-    progress,
+    message,
+    /* The shop confirms and follows up in the chat, so here an order is only recent or past */
+    isRecent: (order) => Date.now() - order.placedAt < DAY,
     mine: () => saved.get().filter((order) => order.accountId === Account.current()?.id),
     get: (number) => saved.get().find((order) => order.number === number),
     find: (number, phone) =>

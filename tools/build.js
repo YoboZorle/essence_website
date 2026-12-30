@@ -17,7 +17,7 @@ const structuredData = require('./structured-data.js');
 
 const ROOT = path.join(__dirname, '..');
 const PREVIEW = process.argv[2] === '--preview' && process.argv[3];
-const PRIVATE = ['account', 'checkout', 'track', 'missing']; // not for search engines
+const PRIVATE = ['personalise', 'account', 'checkout', 'track', 'missing']; // not for search engines
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
 const small = (code, loader) => esbuild.transformSync(code, { loader, minify: true, charset: 'utf8' }).code.trim();
 const quote = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');

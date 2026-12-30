@@ -7,8 +7,8 @@
    It refreshes on every visit and when they come back to the tab. An area found by location is updated by itself;
    an area they chose by hand is only changed if they say so.
    If the position is only rough, or just outside our areas, the bar offers the three nearest to tap.
-   If they refuse, they can pick an area by hand or skip. Coordinates never leave the device and are not
-   saved: only the name of the area is. */
+   If they refuse, they can pick an area by hand or skip. Coordinates are not saved:
+   only the name of the area is. They leave the device only in an order, when the customer adds their spot for the rider. */
 const DeliveryLocation = (() => {
   const RECHECK_AFTER_MS = 2 * 60 * 1000;
   const ANSWER_WAIT_MS = 7000; // how long the browser's own question may go unanswered before we offer other ways

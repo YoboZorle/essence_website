@@ -446,7 +446,8 @@
   width: 44px;
   height: 40px;
 }
-.totals > p:not(.err),
+.totals > .tot,
+#cakeLines p,
 #orderTotals p,
 .drawer-foot p,
 .slip > .tot {
@@ -458,6 +459,15 @@
 .tot {
   font-size: 21px;
   font-weight: 700;
+}
+
+.edit-gift {
+  display: block;
+  width: max-content;
+  margin-top: 4px;
+  padding: 6px 0;
+  font-size: 16px;
+  font-weight: 650;
 }
 
 /* photos in frames, drifting cut-outs, empty states */

@@ -153,7 +153,7 @@ function stockTag(product) {
 /* Gifts are personalised first, and sizes or herbs are chosen first. Everything else goes straight into the cart. */
 const quickBuy = (product) =>
   product.cake
-    ? `<a class="plus" href="#gifts" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
+    ? `<a class="plus" href="#personalise" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
     : needsChoice(product) || product.preorder
       ? `<a class="plus" href="#p-${product.id}" aria-label="${product.preorder ? 'See' : 'Choose'} ${product.name}">${icon('arrow')}</a>`
       : `<button class="plus" type="button" data-do="addToCart" data-arg="${product.id}" ${stockOf(product) ? '' : 'disabled'} aria-label="Add ${product.name} to cart">${icon('plus')}</button>`;
@@ -210,6 +210,10 @@ function cartLine(line, editable = true) {
   const extras = added.length ? `<small>Plus ${added.map(({ name }) => name).join(', ')}</small>` : '';
   const note = line.note ? `<small>Your note: ${escapeHTML(line.note)}</small>` : '';
   const kind = product.options ? findOption(product, line.option).name : product.size;
+  const edit =
+    editable && line.cake
+      ? `<a class="edit-gift" href="#personalise" data-do="editGift followLink" data-arg="${line.key}">Edit gift</a>`
+      : '';
   const step = (amount, sign, label) =>
     `<button type="button" data-do="changeQuantity" data-arg="${amount}" data-key="${line.key}" aria-label="${label} ${product.name}">${sign}</button>`;
   const quantity = editable
@@ -217,7 +221,7 @@ function cartLine(line, editable = true) {
     : `<small>Quantity ${line.qty}</small>`;
   return `
     <li class="line">${picture(photoOf(product), { shown: 'tiny' })}
-      <div><b>${product.name}</b><small>${kind}</small>${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${quantity}</div>
+      <div><b>${product.name}</b><small>${kind}</small>${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${edit}${quantity}</div>
       <div class="line-end"><strong>${formatMoney(Cart.linePrice(line) * line.qty)}</strong>${
         editable
           ? `<button class="ico remove" type="button" data-do="removeFromCart" data-arg="${line.key}" aria-label="Delete ${product.name} from cart">${icon('trash')}</button>`

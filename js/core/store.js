@@ -2,9 +2,11 @@
 const STORAGE_KEY = 'ge-shop-2';
 
 const DEFAULT_CAKE = {
+  editing: '', // the cart line this gift already has, if any
   id: 'berry-cake',
   occasion: 'birthday',
   to: '',
+  phone: '',
   from: '',
   message: 'Happy birthday!',
   sparklers: true,
