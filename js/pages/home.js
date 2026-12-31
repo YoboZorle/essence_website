@@ -266,7 +266,7 @@ const giftSection = () => `
     <div class="wrap two">
       <div class="rv">
         <h2>${risingWords(`Healthy gifts in under ${SETTINGS.giftMinutes} minutes`)}</h2>
-        <p class="lead">Birthday cakes and wellness boxes for friends, family, your bestie or your boss. From ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers.</p>
+        <p class="lead">Gift boxes, hampers and cakes for friends, family and everyone special. From ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers.</p>
         <div class="row"><a class="btn" href="#gifts">Choose a gift ${icon('arrow')}</a></div>
       </div>
       <div class="cake-photo" id="homeCake" data-par="-8">${picture('c_berry-cake', { shown: 'large', alt: 'Chocolate cake crowned with strawberries and blueberries, with a lit sparkler' })}${picture('k_hamper', { alt: 'A green gift box packed with juices, wellness shots and sea moss', className: 'gift-box' })}<canvas aria-hidden="true"></canvas></div>

@@ -2,7 +2,7 @@
 Pages.locations = {
   html: () => `
     <section class="stores-hero"><div class="wrap two">
-      <div class="rv"><h1>${risingWords('Our store')}</h1><p class="lead">Order ahead and pick up, or have it brought to you anywhere we deliver.</p>
+      <div class="rv"><h1>${risingWords('Our store')}</h1><p class="lead">Order ahead and pick up, or have it delivered to you.</p>
       <button class="btn" type="button" data-do="openAreaPicker">${icon('pin')}Find my area</button></div>
       <figure class="framed">${picture('x_counter', { alt: 'Two bright green chairs at a wooden counter by the window, with potted plants', first: true })}</figure>
     </div></section>
@@ -16,17 +16,6 @@ Pages.locations = {
         <a class="txt" href="${directionsLink(store)}" target="_blank" rel="noopener">Get directions</a></div>
       </article>`,
     ).join('')}
-    </div></section>
-    <section class="band zones"><div class="wrap">${sectionHead('Where we deliver', 'Healthy Gifts are always delivered free.')}
-      ${CITIES.map(
-        (city) =>
-          `<div class="zone rv"><h3>${city}</h3><ul>${AREAS.filter((area) => area.city === city)
-            .map(
-              (area) => `
-        <li><button type="button" data-do="chooseArea" data-arg="${area.name}"><span>${area.name}</span><b>${formatMoney(area.fee)}</b></button></li>`,
-            )
-            .join('')}</ul></div>`,
-      ).join('')}
     </div></section>`,
 };
 
@@ -88,7 +77,7 @@ Pages.credits = {
       <h1>Photo credits</h1>
       <p class="lead">Product photos are by Green Essence. The fruit, gift and background photos below come from other photographers, and each is used under the <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">Creative Commons Attribution 2.0 licence</a>. We cropped them, and cut some out from their backgrounds.</p>
       <ul>${PHOTO_CREDITS.map((photo) => `<li>${picture(PICTURE_SIZES[`p_${photo.used}`] ? `p_${photo.used}` : PICTURE_SIZES[`f_${photo.used}`] ? `f_${photo.used}` : `c_${photo.used}`)}<a href="${photo.link}" target="_blank" rel="noopener">${escapeHTML(photo.by)}</a></li>`).join('')}</ul>
-      <p>The cakes on their own and the kiosk were drawn for this website. Town names come from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 licence</a>.</p>
+      <p>The gift boxes, balloons, cakes on their own and the kiosk were drawn for this website. Town names come from <a href="https://www.geonames.org/" target="_blank" rel="noopener">GeoNames</a>, under the <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Creative Commons Attribution 4.0 licence</a>.</p>
     </section>`,
 };
 

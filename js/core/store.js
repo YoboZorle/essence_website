@@ -4,12 +4,13 @@ const STORAGE_KEY = 'ge-shop-2';
 const DEFAULT_CAKE = {
   editing: '', // the cart line this gift already has, if any
   id: 'berry-cake',
-  occasion: 'birthday',
   to: '',
   phone: '',
   from: '',
-  message: 'Happy birthday!',
+  message: '',
+  note: '', // the answer to the question some gifts ask, such as words on the cake
   sparklers: true,
+  addons: [],
   extras: [],
   when: 'asap',
   date: '',
@@ -17,7 +18,7 @@ const DEFAULT_CAKE = {
 };
 
 const state = {
-  cart: [], // { key, id, qty, option, note, herbs, extras, cake }
+  cart: [], // { key, id, qty, option, note, herbs, addons, extras, cake }
   seen: [], // ids of the last products they opened, newest first
   need: '', // the last tab they chose under Shop by what you need
   area: '', // name of the delivery area
@@ -38,9 +39,11 @@ state.cart = state.cart
     option: findOption(findProduct(line.id), line.option)?.id || '',
     note: line.note || '',
     herbs: findHerbs(findProduct(line.id), line.herbs).map(({ id }) => id),
+    addons: findAddons(findProduct(line.id), line.addons).map(({ id }) => id),
     extras: (line.extras || []).filter(findProduct),
   }));
 state.cake.extras = state.cake.extras.filter(findProduct);
+state.cake.addons = findAddons(findProduct(state.cake.id), state.cake.addons).map(({ id }) => id);
 state.seen = state.seen.filter(findProduct);
 /* The areas and stores can change between visits too */
 if (!findArea(state.area)) state.area = state.place = '';
@@ -70,8 +73,9 @@ const Cart = {
   linePrice(line) {
     if (line.paid) return line.paid;
     const product = findProduct(line.id);
-    const herbs = findHerbs(product, line.herbs).reduce((sum, { price }) => sum + price, 0);
-    return (findOption(product, line.option)?.price ?? product.price) + herbs + Cart.extrasPrice(line.extras);
+    const added = [...findHerbs(product, line.herbs), ...findAddons(product, line.addons)];
+    const more = added.reduce((sum, { price }) => sum + price, 0);
+    return (findOption(product, line.option)?.price ?? product.price) + more + Cart.extrasPrice(line.extras);
   },
 
   count: () => state.cart.reduce((sum, line) => sum + line.qty, 0),
@@ -89,7 +93,7 @@ const Cart = {
   hasRoomFor: (id, units) => Cart.unitsOf(id) + units <= stockOf(findProduct(id)),
 
   /* Returns false when there is not enough stock */
-  add(id, { qty = 1, option = '', note = '', herbs = [], extras = [], cake = null } = {}) {
+  add(id, { qty = 1, option = '', note = '', herbs = [], addons = [], extras = [], cake = null } = {}) {
     if (!Cart.hasRoomFor(id, qty)) return false;
     option = findOption(findProduct(id), option)?.id || '';
     const alike = (line) =>
@@ -100,7 +104,10 @@ const Cart = {
       [...line.herbs].sort().join() === [...herbs].sort().join();
     const same = !cake && state.cart.find(alike);
     if (same) same.qty += qty;
-    else state.cart.push({ key: `${Date.now()}-${state.cart.length}`, id, qty, option, note, herbs, extras, cake });
+    else {
+      const key = `${Date.now()}-${state.cart.length}`;
+      state.cart.push({ key, id, qty, option, note, herbs, addons, extras, cake });
+    }
     saveState();
     return true;
   },
@@ -137,7 +144,8 @@ const searchText = (product) =>
     ...(product.options || []).map((option) => option.name),
     ...(product.herbs || []).map((herb) => herb.name),
     ...product.goodFor.map((id) => findFunction(id).name),
-    product.cake ? 'birthday gift cake celebration' : '',
+    product.range ? 'gift box surprise celebration' : '',
+    ...(product.occasions || []).map((id) => OCCASIONS.find((item) => item.id === id).name),
   ]
     .join(' ')
     .toLowerCase();

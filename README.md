@@ -1,6 +1,6 @@
 # Green Essence website
 
-Version 30, 31 December 2026. Products, prices and product photos come from the Green Essence menu.
+Version 33, 31 December 2026. Products, prices and product photos come from the Green Essence menu.
 
 Plain HTML, CSS and JavaScript. Nothing to install or build to use it: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the
@@ -35,6 +35,10 @@ Every WhatsApp button uses `whatsapp` in `js/data/settings.js`: digits only, wit
 ## Instagram videos
 
 Each video is Instagram's own player, framed so that only the video shows: Instagram's cover and play button. One click plays it in place. If Instagram ever moves its layout, adjust `--bar` in `css/reels.css`. The players load only when the row comes near the screen. A video plays only while its post is public and its owner allows embedding. To add one, put a line in `REELS`: `post` is the code in its Instagram link, and `cover` is a picture in `img`. The cover shows while the player loads. Where Instagram is not allowed, such as the claude.ai preview, the cover stays and opens the post on Instagram.
+
+## The New Year greeting
+
+Every visit to the home page opens with a burst of fruit and paper (`js/splash.js`, `css/splash.css`). Its words and its first and last day are at the top of `page.html`: `data-splash`, `data-splash-from` and `data-splash-until`. It stops by itself after the last day. Run `tools/build.js` afterwards.
 
 ## Sizes and herbs
 

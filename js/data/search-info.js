@@ -13,8 +13,8 @@ const PAGE_INFO = {
     'Shop everything Green Essence makes, with prices in naira and every ingredient listed. Delivery or pickup in Lagos.',
   ],
   gifts: [
-    'Healthy birthday cakes and gift boxes | Green Essence',
-    `Send a healthy cake or wellness box from ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers in Lagos.`,
+    'Healthy gift boxes, hampers and cakes in Lagos | Green Essence',
+    `Healthy gifts for birthdays, anniversaries, Valentine, Christmas and work, from ${formatMoney(SETTINGS.giftFrom)}, with free delivery and free sparklers in Lagos.`,
   ],
   personalise: ['Personalise your gift | Green Essence', 'Write the card and choose when your healthy gift arrives.'],
   story: [
@@ -23,7 +23,7 @@ const PAGE_INFO = {
   ],
   locations: [
     'Our store in Lekki, Lagos | Green Essence',
-    `Find Green Essence in Ikate, Lekki, Lagos. Open ${openingHours(STORES[0])}. See the address, directions and delivery areas.`,
+    `Find Green Essence in Ikate, Lekki, Lagos. Open ${openingHours(STORES[0])}. See the address and directions.`,
   ],
   contact: [
     'Contact and WhatsApp | Green Essence',
@@ -56,7 +56,7 @@ const CATEGORY_LINES = {
   water: 'Alkaline water in large dispenser bottles or packs of twelve.',
   spices: 'Natural cooking spices for stews, rice, soups and marinades, with no MSG.',
   cleanses: 'Juice cleanses for one, three or five days.',
-  cakes: 'Healthy cakes and wellness boxes, delivered free with sparklers.',
+  cakes: 'Gift boxes, hampers and cakes, delivered free with sparklers.',
   stores: 'Good things for your home and body.',
 };
 

@@ -10,14 +10,14 @@ Pages.product = {
       <section class="product tone-${category.tone}" data-fly>
         <div class="product-media">
           <div class="product-photo">${picture(photoOf(product), { alt: product.name, first: true, shown: 'large' })}</div>
-          ${['cakes', 'cleanses'].includes(product.cat) ? `<div class="product-pack" data-tilt data-par="-6">${picture(product.pack, { alt: 'What you get', eager: true })}</div>` : ''}
+          ${['cakes', 'cleanses'].includes(product.cat) && product.pack ? `<div class="product-pack" data-tilt data-par="-6">${picture(product.pack, { alt: 'What you get', eager: true })}</div>` : ''}
         </div>
         <div class="product-text">
           <nav class="crumb" aria-label="Breadcrumb"><a href="#shop" data-do="shopByCategory" data-arg="all">Shop</a> / <a href="#shop/${category.id}" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a></nav>
           <h1>${product.name}</h1>
           <p class="lead">${product.text}</p>
-          <p class="price"><b id="productPrice">${formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>
-          ${product.cake ? cakeOrder(product) : cartOrder(product)}
+          <p class="price"><b id="productPrice">${product.range === 'luxury' ? priceLabel(product) : formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>
+          ${product.cake ? cakeOrder(product) : product.range === 'luxury' ? luxuryOrder(product) : cartOrder(product)}
           ${product.made.length ? productFacts(product) : ''}
           ${product.benefits ? productBenefits(product) : ''}
           ${product.cat === 'cleanses' ? '<p class="mini">Speak to a doctor first if you are pregnant, breastfeeding, diabetic or on medication.</p>' : ''}
@@ -61,6 +61,10 @@ const productBenefits = ({ benefits }) => `
 const cakeOrder = (product) => `
   <a class="btn wide" href="#personalise" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>
   <p class="mini">Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p>`;
+
+const luxuryOrder = (product) => `
+  <a class="btn wide" href="${planLink(product)}" target="_blank" rel="noopener">Plan it with us ${icon('arrow')}</a>
+  <p class="mini">We agree the day, the details and the final price with you on WhatsApp.</p>`;
 
 /* Sizes, flows or flavours. The price sits on each one when they differ. */
 const optionPicker = ({ options, price }) => {

@@ -57,7 +57,8 @@ const SEARCH_WORDS = {
   beauty: 'skin',
   immune: 'immunity',
   detox: 'cleanse',
-  anniversary: 'gift',
+  hamper: 'gift',
+  present: 'gift',
   thirsty: 'hydration',
   thirst: 'hydration',
 };
@@ -101,42 +102,28 @@ const HERO_JUICES = [
   },
 ];
 
+/* The occasions of the gift shop. phrase ends the words "A gift for", message is an idea for the card.
+   A gift lists the ones it suits under occasions, in products.js. */
 const OCCASIONS = [
+  { id: 'birthday', name: 'Birthday', phrase: 'a birthday', message: 'Happy birthday!' },
   {
-    id: 'birthday',
-    name: 'Birthday',
-    picks: ['berry-cake', 'mango-cake', 'cocoa-cake'],
-    message: 'Happy birthday!',
-    line: 'A full cake, a message and sparklers ready to light.',
+    id: 'surprise',
+    name: 'Surprise birthday',
+    phrase: 'a surprise birthday',
+    message: 'Surprise! Happy birthday!',
   },
-  {
-    id: 'bestie',
-    name: 'Bestie',
-    picks: ['bento-pack', 'berry-cake', 'cupcake-box'],
-    message: 'To my favourite person',
-    line: 'Small enough for two, with juice so you can call it lunch.',
-  },
+  { id: 'anniversary', name: 'Anniversary', phrase: 'an anniversary', message: 'Happy anniversary, my love' },
+  { id: 'valentine', name: 'Valentine', phrase: 'Valentine', message: 'Be my Valentine' },
+  { id: 'christmas', name: 'Christmas', phrase: 'Christmas', message: 'Merry Christmas!' },
+  { id: 'corporate', name: 'Corporate', phrase: 'work', message: 'Thank you from all of us' },
   {
     id: 'family',
-    name: 'Family',
-    picks: ['carrot-cake', 'mango-cake', 'wellness-box'],
+    name: 'Friends and family',
+    phrase: 'friends and family',
     message: 'With love from all of us',
-    line: 'Cakes that go round the table, sweetened with fruit and dates.',
   },
-  {
-    id: 'coworker',
-    name: 'Co-worker',
-    picks: ['cupcake-box', 'bento-pack', 'carrot-cake'],
-    message: 'From the whole team',
-    line: 'Easy to share at a desk.',
-  },
-  {
-    id: 'boss',
-    name: 'Boss',
-    picks: ['wellness-box', 'cocoa-cake', 'berry-cake'],
-    message: 'Thank you for everything',
-    line: 'Generous without being too much.',
-  },
+  { id: 'him', name: 'Gifts for him', phrase: 'him', message: 'You deserve this, king' },
+  { id: 'her', name: 'Gifts for her', phrase: 'her', message: 'You deserve this, queen' },
 ];
 
 /* Leave link empty until the page exists. It then shows as "to be added". */

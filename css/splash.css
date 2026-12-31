@@ -1,0 +1,101 @@
+/* The greeting on the first visit to the home page (js/splash.js) */
+.splashing {
+  overflow: hidden;
+}
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--leaf);
+  color: #fff;
+  text-align: center;
+  cursor: pointer;
+}
+.splash canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.splash > div {
+  position: relative;
+  z-index: 2;
+  padding: 0 20px;
+}
+.splash p {
+  font: 900 clamp(54px, 13.5vw, 200px)/0.9 var(--head);
+  letter-spacing: -0.035em;
+  color: var(--lime);
+}
+.splash span {
+  display: inline-block;
+  animation: splash-word 0.8s var(--pop) calc(var(--n) * 0.13s + 0.15s) both;
+}
+.splash span:nth-child(2) {
+  color: var(--mango);
+}
+.splash span:nth-child(3) {
+  color: var(--hibiscus);
+}
+.splash b {
+  display: block;
+  margin-top: 22px;
+  font: 800 clamp(20px, 2.6vw, 36px)/1.2 var(--head);
+  animation: splash-word 0.7s var(--ease) 0.65s both;
+}
+.splash button {
+  margin-top: 26px;
+  min-height: 54px;
+  padding: 10px 28px;
+  border-radius: 99px;
+  background: #fff;
+  color: var(--leaf);
+  font-weight: 700;
+  animation: splash-word 0.7s var(--ease) 0.9s both;
+}
+/* Fruit flies out from the middle to a ring round the words, then drifts */
+.splash img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(78px, 12vw, 170px);
+  margin: calc(clamp(78px, 12vw, 170px) / -2);
+  height: auto;
+  animation: splash-fruit 1.3s cubic-bezier(0.12, 0.9, 0.25, 1) calc(var(--n) * 0.05s) both;
+}
+.splash.away {
+  pointer-events: none;
+  clip-path: circle(0 at 50% 50%);
+  transition: clip-path 0.65s cubic-bezier(0.6, 0, 0.3, 1);
+}
+.splash {
+  clip-path: circle(150% at 50% 50%);
+}
+@keyframes splash-word {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.6);
+  }
+}
+@keyframes splash-fruit {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
+  to {
+    transform: translate(calc(var(--x) * 42vw), calc(var(--y) * 41svh)) rotate(calc(var(--x) * 50deg));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash *,
+  .splash.away {
+    animation: none;
+    transition: none;
+  }
+  .splash img {
+    transform: translate(calc(var(--x) * 42vw), calc(var(--y) * 41svh));
+  }
+}

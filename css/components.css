@@ -399,13 +399,7 @@
   padding-inline: var(--g);
 }
 .rail-buttons .ico,
-.cake-bar .ico {
-  border: 2px solid currentColor;
-}
 .rail-buttons .ico:first-child svg,
-.cake-bar .ico:first-child svg {
-  rotate: 180deg;
-}
 
 /* cart lines and totals */
 .line {

@@ -115,7 +115,7 @@ function sharedParts() {
   const css = [...source.matchAll(/<link rel="stylesheet" href="(.*?)"/g)].map(([, file]) => read(file)).join('\n');
   const scripts = [...source.matchAll(/<script src="(.*?)"/g)]
     .map(([, file]) => file)
-    .filter((file) => file !== 'js/boot.js');
+    .filter((file) => !['js/boot.js', 'js/splash.js'].includes(file));
   const code = small(scripts.map(read).join('\n'), 'js');
   const name = `site/site-${crypto.createHash('sha256').update(code).digest('hex').slice(0, 10)}.js`;
   write(name, code);
@@ -129,7 +129,7 @@ function sharedParts() {
 <script>${small(read('js/retry.js'), 'js')}</script>
 <script defer src="${name}" onerror="fetchAgain(this)"></script>
 <style>${small(css, 'css').replaceAll('../', '')}</style>`;
-  return { shell, head, boot: `<script>${small(read('js/boot.js'), 'js')}</script>` };
+  return { shell, head, boot: `<script>${small(read('js/boot.js'), 'js')}</script>`, splash: `<script>${small(read('js/splash.js'), 'js')}</script>` };
 }
 
 /* Replaces one exact piece of the page, and stops if page.html no longer has it */
@@ -141,7 +141,7 @@ const withIcon = (page, icon) => put(page, 'data-do="closeNav"></a>', `data-do="
 
 /* ---------- the live site ---------- */
 async function buildSite() {
-  const { shell, head, boot } = sharedParts();
+  const { shell, head, boot, splash } = sharedParts();
   const site = await visit(async (page) => {
     const paths = await page.evaluate(() => [...ROUTE_PATHS]);
     const address = await page.evaluate(() => SETTINGS.address.replace(/\/$/, ''));
@@ -200,7 +200,7 @@ async function buildSite() {
     ].filter(Boolean);
 
     let page = linked(withIcon(shell, site.icon)).replace(/> </g, '>\n<');
-    page = put(page, '<html lang="en">', `<html lang="en-NG" data-hosted="${route}">`);
+    page = put(page, '<html\nlang="en"', `<html\nlang="en-NG" data-hosted="${route}"`);
     page = put(page, /<meta\s+name="claude:search"[^>]*>/, '');
     page = put(page, /<meta\s+name="description"[^>]*>/, '');
     page = put(page, /<title>.*?<\/title>/, `${file ? '<base href="/">\n' : ''}${about.join('\n')}`);
@@ -212,7 +212,7 @@ async function buildSite() {
       `<main id="app" tabindex="-1" data-page="${name}">${linked(html)}</main>`,
     );
     page = put(page, '<div id="shopMenu"></div>', `<div id="shopMenu">${linked(site.menu)}</div>`);
-    page = put(page, '<footer id="foot"></footer>', `<footer id="foot">${linked(site.foot)}</footer>\n${boot}`);
+    page = put(page, '<footer id="foot"></footer>', `<footer id="foot">${linked(site.foot)}</footer>\n${boot}${splash}`);
     page = page.replace(
       new RegExp(`(<nav id="nav"[\\s\\S]*?)<a href="/${paths.get(name)}"`),
       `$1<a aria-current="page" href="/${paths.get(name)}"`,
@@ -241,7 +241,7 @@ async function buildSite() {
 
 /* ---------- the preview: one file with the top of every page ---------- */
 async function buildPreview(target) {
-  const { shell, head, boot } = sharedParts();
+  const { shell, head, boot, splash } = sharedParts();
   const { icon, templates } = await visit(async (page) => {
     const routes = await page.evaluate(() => [...ROUTE_PATHS.keys()].filter((route) => route !== 'menu'));
     const parts = [];
@@ -264,7 +264,7 @@ async function buildPreview(target) {
   let page = withIcon(shell, icon);
   page = page.replace(/<link rel="(icon|apple-touch-icon|manifest)".*?>\n/g, '');
   page = put(page, '</head>', `${head}\n</head>`);
-  page = put(page, '</body>', `${boot}\n${templates}\n</body>`);
+  page = put(page, '</body>', `${boot}${splash}\n${templates}\n</body>`);
   fs.writeFileSync(target, page);
   console.log(target, page.length);
 }

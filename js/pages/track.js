@@ -91,12 +91,13 @@ Object.assign(Actions, {
   /* Puts back everything that is still in stock, at today's price */
   orderAgain(number) {
     const lines = knownLines(Orders.get(number));
-    const added = lines.filter(({ id, qty, option, note, herbs, extras, cake }) =>
+    const added = lines.filter(({ id, qty, option, note, herbs, addons, extras, cake }) =>
       Cart.add(id, {
         qty,
         option,
         note,
         herbs,
+        addons,
         extras: extras.filter(findProduct),
         cake: cake && { ...cake, when: 'asap' },
       }),

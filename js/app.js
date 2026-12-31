@@ -65,6 +65,7 @@ const Router = (() => {
       render();
       settle();
       app.focus({ preventScroll: true });
+      if (page.route === 'home') NewYear.play();
     };
     if (Motion.calm || !document.startViewTransition || document.hidden) return swap();
 
@@ -302,11 +303,13 @@ DeliveryLocation.start();
 
 /* The offer opens on each page load, except where it would interrupt an order.
    The delivery location bar waits until the offer is closed. */
-if (['checkout', 'gifts', 'personalise', 'account', 'track'].includes(Router.current)) {
+if ($('.splash:not(.away)')) {
+  document.addEventListener('splashend', LocationBar.allow, { once: true }); // one greeting at a time
+} else if (['checkout', 'gifts', 'personalise', 'account', 'track'].includes(Router.current)) {
   LocationBar.allow();
 } else {
   setTimeout(() => {
-    if (!Overlay.isOpen() && Router.route !== 'menu') openOffer(); // the menu link goes straight to the menu
+    if (!Overlay.isOpen() && !$('.splash') && Router.route !== 'menu') openOffer(); // the menu link goes straight to the menu
     LocationBar.allow();
   }, 1400);
 }

@@ -1,20 +1,13 @@
-/* Healthy Gifts, step 2 of 3: the card, the delivery time and extras. Continue puts the gift in the cart and opens the checkout.
+/* Healthy Gifts, step two: the card and the delivery time, with a few extras. Continue puts the gift in the cart and opens the checkout.
    cake.editing is the key of the cart line this gift already has, so going back changes that gift and never adds a second. */
-const CAKE_EXTRAS = ['restore', 'hibiscus', 'ginger-shot', 'strawberry-smoothie'];
 /* Gifts go out while the stores are open */
 const { open: OPENS, close: CLOSES } = STORES[0];
 const MESSAGE_LENGTH = 46;
 
-/* Where they are: choose, personalise, checkout */
-const giftSteps = `
-  <ol class="gift-steps" aria-label="Steps">${['Choose', 'Personalise', 'Checkout']
-    .map((name, i) => `<li ${i === 1 ? 'aria-current="step"' : ''}><span>${i + 1}</span>${name}</li>`)
-    .join('')}</ol>`;
-
 Pages.personalise = {
   html: () => `
   <section class="build"><div class="wrap">
-    <div class="build-top">${giftSteps}<h1>Make it theirs</h1></div>
+    <div class="build-top"><h1>Make it theirs</h1></div>
     <div class="build-grid">
       ${cakeForm()}
       <div class="summary">
@@ -35,36 +28,46 @@ Pages.personalise = {
   },
 };
 
-const cakeForm = () => `
+const addonBox = ({ id, name, price, photo }) => `
+  <label><input type="checkbox" value="${id}" id="addon-${id}">${picture(photo)}<span>${name}<b>${formatMoney(price)}</b></span></label>`;
+
+/* Three ideas for the card, from what this gift is for */
+const messageIdeas = (product) => OCCASIONS.filter(({ id }) => product.occasions.includes(id)).slice(0, 3);
+
+/* Only what every gift needs is open. The rest waits under "Add a little extra". */
+const cakeForm = (product = findProduct(cake.id)) => `
   <form id="cakeForm" novalidate>
-    <div class="chosen">${picture(photoOf(findProduct(cake.id)), { alt: '', eager: true })}
-      <p><b>${findProduct(cake.id).name}</b>${formatMoney(findProduct(cake.id).price)}, ${findProduct(cake.id).size}</p>
+    <div class="chosen">${picture(photoOf(product), { alt: '', eager: true })}
+      <p><b>${product.name}</b>${formatMoney(product.price)}</p>
       <a class="txt" href="#gifts" data-do="changeGift">Change</a></div>
     <div class="f2">
       <div><label for="cakeTo">Their name</label><input id="cakeTo" data-cake="to" maxlength="30" autocomplete="off" placeholder="Ada"></div>
       <div><label for="cakeFrom">From</label><input id="cakeFrom" data-cake="from" maxlength="30" autocomplete="off" placeholder="Tobi"></div>
     </div>
-    <div><label for="cakeMessage">Message on the card</label><input id="cakeMessage" data-cake="message" maxlength="${MESSAGE_LENGTH}" autocomplete="off"><small id="messageLeft"></small>
-      <div class="chips scroll" role="group" aria-label="Message ideas">${OCCASIONS.map(({ id, message }) => `<button type="button" class="chip" data-do="useMessage" data-arg="${id}">${message}</button>`).join('')}</div></div>
+    <div><label for="cakeMessage">Message on the card</label><input id="cakeMessage" data-cake="message" maxlength="${MESSAGE_LENGTH}" autocomplete="off" placeholder="Write something sweet">
+      <div class="chips" role="group" aria-label="Message ideas">${messageIdeas(product)
+        .map(
+          ({ id, message }) =>
+            `<button type="button" class="chip" data-do="useMessage" data-arg="${id}">${message}</button>`,
+        )
+        .join('')}</div></div>
     <fieldset><legend>When should it arrive?</legend>
-      <div class="seg"><button type="button" data-do="cakeWhen" data-arg="asap">As soon as possible</button><button type="button" data-do="cakeWhen" data-arg="later">Pick a day</button></div>
+      <div class="seg"><button type="button" data-do="cakeWhen" data-arg="asap">Right away</button><button type="button" data-do="cakeWhen" data-arg="later">Pick a day</button></div>
       <small id="closedNow">We are closed right now, so pick a day. We are open ${openingHours(STORES[0])}.</small>
       <div class="f2" id="cakeLater">
         <div><label for="cakeDate">Day</label><input id="cakeDate" data-cake="date" type="date"></div>
         <div><label for="cakeTime">Time</label><input id="cakeTime" data-cake="time" type="time" min="${clockTime(OPENS)}" max="${clockTime(CLOSES)}"></div>
       </div>
     </fieldset>
-    <div><label for="cakePhone">Their phone, for the rider (optional)</label><input id="cakePhone" data-cake="phone" type="tel" autocomplete="off" placeholder="0800 000 0000"></div>
-    <fieldset><legend>Add something healthy</legend>
-      <div class="extras">${CAKE_EXTRAS.map(findProduct)
-        .map(
-          (product) => `
-        <label><input type="checkbox" value="${product.id}" id="extra-${product.id}">${picture(photoOf(product))}<span>${product.name}<b>${formatMoney(product.price)}</b></span></label>`,
-        )
-        .join('')}
+    <details class="gift-extra" id="cakeMore" ${cake.addons.length || cake.note || cake.phone || !cake.sparklers ? 'open' : ''}>
+      <summary>Add a little extra ${icon('plus')}</summary>
+      <div>
+        <div class="extras" id="cakeAddons">${(product.addons || []).map(addonBox).join('')}</div>
+        ${product.ask ? `<div><label for="cakeNote">${product.ask.label}</label><input id="cakeNote" data-cake="note" maxlength="80" autocomplete="off" placeholder="${product.ask.hint}"></div>` : ''}
+        <div><label for="cakePhone">Their phone, for the rider (optional)</label><input id="cakePhone" data-cake="phone" type="tel" autocomplete="off" placeholder="0800 000 0000"></div>
+        <label class="check" ${product.sparklers === false ? 'hidden' : ''}><input type="checkbox" id="cakeSparklers"><span></span>Include sparklers, free</label>
       </div>
-    </fieldset>
-    <label class="check"><input type="checkbox" id="cakeSparklers"><span></span>Include sparklers, free</label>
+    </details>
   </form>`;
 
 function startCakeForm(root) {
@@ -83,16 +86,17 @@ function startCakeForm(root) {
       drawCake();
     };
   });
+  if (findProduct(cake.id).sparklers === false) cake.sparklers = false;
   $('#cakeSparklers').checked = cake.sparklers;
   $('#cakeSparklers').onchange = (event) => {
     cake.sparklers = event.target.checked;
     saveState();
   };
-  const extras = $$('.extras input', root);
-  extras.forEach((box) => {
-    box.checked = cake.extras.includes(box.value);
+  const boxes = $$('#cakeAddons input');
+  boxes.forEach((box) => {
+    box.checked = cake.addons.includes(box.value);
     box.onchange = () => {
-      cake.extras = extras.filter((item) => item.checked).map((item) => item.value);
+      cake.addons = boxes.filter((item) => item.checked).map((item) => item.value);
       drawCake();
     };
   });
@@ -106,11 +110,10 @@ function drawCake() {
   $('#cardTo').textContent = cake.to ? `Dear ${cake.to},` : 'Dear friend,';
   $('#cardMessage').textContent = cake.message || 'Your message here';
   $('#cardFrom').textContent = cake.from ? `Love, ${cake.from}` : '';
-  $('#messageLeft').textContent = `${MESSAGE_LENGTH - cake.message.length} characters left`;
   $('#cakeLines').innerHTML =
-    [product, ...cake.extras.map(findProduct)].map(row).join('') +
+    [product, ...findAddons(product, cake.addons), ...cake.extras.map(findProduct)].map(row).join('') +
     '<p><span>Delivery</span><b class="free">Free</b></p>';
-  $('#cakeTotal').textContent = formatMoney(product.price + Cart.extrasPrice(cake.extras));
+  $('#cakeTotal').textContent = formatMoney(Cart.linePrice({ id: cake.id, addons: cake.addons, extras: cake.extras }));
   $('#cakeLater').hidden = cake.when !== 'later';
   $$('[data-do=cakeWhen]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.arg === cake.when));
   $$('[data-do=useMessage]').forEach((chip) => chip.setAttribute('aria-pressed', chip.textContent === cake.message));
@@ -156,7 +159,15 @@ Object.assign(Actions, {
   /* From the cart: open a gift again */
   editGift(key) {
     const line = state.cart.find((item) => item.key === key);
-    Object.assign(cake, { ...DEFAULT_CAKE, ...line.cake, id: line.id, extras: [...line.extras], editing: key });
+    Object.assign(cake, {
+      ...DEFAULT_CAKE,
+      ...line.cake,
+      id: line.id,
+      note: line.note,
+      addons: [...line.addons],
+      extras: [...line.extras],
+      editing: key,
+    });
     saveState();
     if (Router.route === 'personalise') Router.render();
   },
@@ -166,12 +177,19 @@ Object.assign(Actions, {
       const [id, message] = problem;
       $('#cakeError').textContent = message;
       $(`#${id}`)?.setAttribute('aria-invalid', 'true');
+      if ($(`#cakeMore #${id}`)) $('#cakeMore').open = true;
       return $(`#${id}`)?.focus();
     }
-    const { id, extras, sparklers, when, date, time } = cake;
+    const { id, addons, extras, sparklers, when, date, time } = cake;
     const [to, from, message] = [cake.to, cake.from, cake.message].map((text) => text.trim());
     const phone = cake.phone.trim() && cleanPhone(cake.phone);
-    const gift = { extras: [...extras], cake: { to, phone, from, message, sparklers, when, date, time } };
+    const note = cake.note.trim();
+    const gift = {
+      note,
+      addons: [...addons],
+      extras: [...extras],
+      cake: { to, phone, from, message, sparklers, when, date, time },
+    };
     const line = state.cart.find((item) => item.key === cake.editing);
     if (line) Object.assign(line, { id, ...gift });
     else {

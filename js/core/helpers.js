@@ -56,10 +56,12 @@ const stockOf = (product) => product.stock ?? Infinity;
 const findOption = (product, id) => product.options?.find((option) => option.id === id) || product.options?.[0];
 /* The herbs that were picked, as { id, name, price } */
 const findHerbs = (product, ids = []) => (product.herbs || []).filter((herb) => ids.includes(herb.id));
+/* The extras picked for a gift, in the same way */
+const findAddons = (product, ids = []) => (product.addons || []).filter((addon) => ids.includes(addon.id));
 /* True when the customer has to choose or answer something first, so one tap cannot add it */
 const needsChoice = (product) => Boolean(product.options || product.herbs || product.ask?.required);
 function priceLabel(product) {
-  const from = product.options?.some((option) => option.price !== product.price);
+  const from = product.range === 'luxury' || product.options?.some((option) => option.price !== product.price);
   return `${from ? '<small>From</small> ' : ''}${formatMoney(product.price)}`;
 }
 

@@ -446,26 +446,43 @@
     padding-right: 120px;
   }
 
-  /* cakes */
-  .cakes-top h1 {
-    font-size: 12.4vw;
+  /* gift shop */
+  .gift-hero {
+    padding-top: 88px;
   }
-  #cakeRow {
-    --sw: min(68vw, 40svh);
+  .gift-hero .wrap {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    gap: 6px;
+    text-align: center;
   }
-  .trio {
-    display: flex;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    margin-inline: calc(var(--g) * -1);
-    padding-inline: var(--g);
-    scroll-padding-inline: var(--g);
-    scrollbar-width: none;
-    gap: 12px;
+  .gift-hero h1 {
+    font-size: clamp(42px, 13vw, 96px);
   }
-  .trio .pick {
-    flex: 0 0 68%;
-    scroll-snap-align: start;
+  .gift-words .lead {
+    margin: 12px auto 0;
+  }
+  .gift-words .row {
+    justify-content: center;
+    margin-top: 18px;
+  }
+  .unbox {
+    width: min(100%, 520px, 58svh);
+  }
+  .gift-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .bigger-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bigger-card img {
+    max-height: 300px;
+  }
+  .gift-perks {
+    justify-content: space-between;
+    text-align: center;
+    gap: 14px;
+    padding-block: 16px;
   }
   .extras {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -521,22 +538,6 @@
   .order-summary {
     position: static;
   }
-  .race {
-    flex-direction: column;
-    gap: 18px;
-  }
-  .race li {
-    border-top: 0;
-    border-left: 12px solid var(--lime);
-    padding: 0 0 0 18px;
-    min-height: 64px;
-  }
-  .race li:nth-child(2) {
-    min-height: 130px;
-  }
-  .race li:nth-child(3) {
-    min-height: 110px;
-  }
 
   /* company */
   .framed figcaption {
@@ -545,9 +546,6 @@
     padding: 12px 18px;
   }
   .store-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .zone {
     grid-template-columns: minmax(0, 1fr);
   }
   .panel {
@@ -931,18 +929,6 @@
 
 /* narrow phones */
 @media (max-width: 380px) {
-  .gift-steps {
-    gap: 8px;
-    font-size: 14px;
-  }
-  .gift-steps li {
-    gap: 5px;
-  }
-  .gift-steps span {
-    width: 22px;
-    height: 22px;
-    font-size: 12px;
-  }
   .offer-photo {
     height: min(30dvh, 240px);
   }
@@ -1045,40 +1031,7 @@
 }
 
 /* short phones: smaller juice pictures, so they stay below the words */
-/* The same on a small laptop screen */
-@media (min-width: 821px) and (min-height: 561px) and (max-height: 820px) {
-  .cakes {
-    padding: 78px 0 18px;
-  }
-  .cakes-top h1 {
-    font-size: min(9.2vw, 12svh);
-  }
-  #cakeRow {
-    padding-bottom: 12px;
-  }
-  .cake-next {
-    margin-top: 12px;
-  }
-}
 
-/* The gift, its name and the button share a small phone screen */
-@media (max-width: 820px) and (max-height: 740px) and (orientation: portrait) {
-  .cakes {
-    padding: 74px 0 18px;
-  }
-  .cakes-top p {
-    margin-top: 6px;
-    font-size: 16px;
-    line-height: 1.35;
-  }
-  #cakeRow {
-    --sw: 26svh;
-    padding-block: 34px 12px;
-  }
-  .cake-next {
-    margin-top: 12px;
-  }
-}
 @media (max-width: 820px) and (max-height: 640px) and (orientation: portrait) {
   .hero {
     min-height: 580px;

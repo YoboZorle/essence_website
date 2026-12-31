@@ -75,44 +75,6 @@ cite {
 .hours.yes::before {
   background: var(--green);
 }
-.zones {
-  background: var(--leaf);
-  color: #fff;
-}
-.zone {
-  display: grid;
-  grid-template-columns: minmax(120px, 1fr) minmax(0, 4fr);
-  gap: 10px 30px;
-  padding-top: 22px;
-  border-top: 2px solid rgb(255 255 255/0.25);
-  margin-top: 26px;
-}
-.zone h3 {
-  font-size: 28px;
-  color: var(--lime);
-}
-.zone ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 8px;
-}
-.zone button {
-  display: flex;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 52px;
-  align-items: center;
-  padding: 8px 18px;
-  border-radius: 16px;
-  background: rgb(255 255 255/0.1);
-  transition:
-    background 0.25s,
-    color 0.25s;
-}
-.zone button:hover {
-  background: var(--lime);
-  color: var(--leaf);
-}
 
 /* contact */
 .contact {

@@ -4,6 +4,10 @@
    benefits: what it is good for, from the menu, without its claims about illnesses: NAFDAC does not allow those for food.
    ask: a question the customer answers before adding it. required: true means it cannot be skipped.
    herbs: what can be added to it, as many as MAX_HERBS, each with its own price on top.
+   cake: true marks a gift that is personalised and sent. It also has range ('gift'), occasions (ids from OCCASIONS in
+   settings.js) and addons (extras with their own price). ask is then one detail to personalise, such as words on the cake.
+   sparklers: false is for a gift that comes without them.
+   range: 'luxury' is planned on WhatsApp: price is where it starts, and it never goes into the cart.
    stock: leave it out while it is not being counted. 0 shows as sold out, 6 or fewer shows as low.
    sparkler: where a sparkler stands on the cake photo, as fractions of its width and height. */
 const JUICE_SIZE = '500ml bottle';
@@ -22,6 +26,15 @@ const herbsAt = (price) => [
 ];
 const MOSS_HERBS = herbsAt(2000);
 const SHOT_HERBS = herbsAt(200);
+
+/* What a customer can add to a gift. EXAMPLES: these four and their prices are not confirmed yet.
+   photo is a picture in img. */
+const GIFT_ADDONS = [
+  { id: 'balloons', name: 'Balloons', price: 10000, photo: 'a_balloons' },
+  { id: 'flowers', name: 'Fresh flowers', price: 15000, photo: 'a_flowers' },
+  { id: 'photo-card', name: 'Photo card', price: 5000, photo: 'a_photo-card' },
+  { id: 'name-box', name: 'Their name on the box', price: 5000, photo: 'a_name-box' },
+];
 
 const PRODUCTS = [
   /* ---------- cold pressed juices ---------- */
@@ -742,6 +755,127 @@ const PRODUCTS = [
   },
 
   /* ---------- Healthy Gifts. Not on the menu yet: the range and prices are samples. ---------- */
+  /* EXAMPLES: these seven gift boxes were put together for the website. Each price is the sum of what is inside. */
+  {
+    id: 'juice-box',
+    cat: 'cakes',
+    name: 'Happy Juice Box',
+    price: 23500,
+    size: '6 bottles in a gift box',
+    text: 'Five fresh juices and a creamy hemp seed milk, bright as a party.',
+    made: ['Restore', 'Sunrise', 'Hibiscus', 'Roots', 'Sunshine', 'Hemp Seed Milk'],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'family', 'corporate', 'him', 'her'],
+    addons: GIFT_ADDONS,
+  },
+  {
+    id: 'breakfast-box',
+    cat: 'cakes',
+    name: 'Wake Up Surprise',
+    price: 24100,
+    size: 'Breakfast in a gift box',
+    text: 'Breakfast at their door before they plan their day.',
+    made: ['Sunrise', 'Sunshine', 'Overnight Oats', 'Chicken and Egg Sandwich', 'Fruit Salad', 'Ginger Shot'],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['surprise', 'birthday', 'anniversary', 'valentine', 'her'],
+    addons: GIFT_ADDONS,
+  },
+  {
+    id: 'power-box',
+    cat: 'cakes',
+    name: 'The Go-Getter Box',
+    price: 27000,
+    size: '5 bottles and 2 shots',
+    text: 'For the one who never slows down.',
+    made: ['Roots', 'Arise', 'Restore', 'Weight Gain Smoothie', 'Go Nuts', 'Ginger Shot', 'Beetroot Shot'],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['him', 'birthday', 'corporate'],
+    addons: GIFT_ADDONS,
+  },
+  {
+    id: 'table-for-two',
+    cat: 'cakes',
+    name: 'Table for Two',
+    price: 28000,
+    size: '2 salads, 2 juices and fruit',
+    text: 'A fresh meal for the two of you, no cooking and no washing up.',
+    made: ['2 Shrimp Salads', '2 Hibiscus juices', 'Fruit Salad'],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['anniversary', 'valentine', 'family'],
+    addons: GIFT_ADDONS,
+  },
+  {
+    id: 'glow-box',
+    cat: 'cakes',
+    name: 'Her Glow Box',
+    price: 31000,
+    size: '3 bottles and a journal',
+    text: 'Pretty in pink, with a journal to keep.',
+    made: ['Hibiscus', 'Awakening', 'Strawberry Smoothie', 'Health Journal'],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['her', 'valentine', 'birthday', 'anniversary', 'surprise'],
+    addons: GIFT_ADDONS,
+  },
+  {
+    id: 'team-box',
+    cat: 'cakes',
+    name: 'Team Juice Box',
+    price: 48000,
+    size: '11 juices in a gift box',
+    text: 'One box, the whole team smiling.',
+    made: [
+      'Roots',
+      'Sunshine',
+      'Restore',
+      'Hibiscus',
+      'Sunrise',
+      'Activate',
+      'Flourish',
+      'Awakening',
+      'Arise',
+      'Revitalize',
+      'Go Nuts',
+    ],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['corporate', 'family', 'christmas'],
+    addons: GIFT_ADDONS,
+  },
+  {
+    id: 'family-hamper',
+    cat: 'cakes',
+    name: 'The Family Hamper',
+    price: 79000,
+    size: '4 juices, sea moss, 3 spices and water',
+    text: 'Good things for the whole house to open together.',
+    made: [
+      'Roots',
+      'Sunrise',
+      'Restore',
+      'Hibiscus',
+      'Plain Sea Moss',
+      'Magnify',
+      'Glorify',
+      'Electrify',
+      '12 alkaline water bottles',
+    ],
+    goodFor: [],
+    cake: true,
+    range: 'gift',
+    occasions: ['christmas', 'family', 'corporate', 'anniversary'],
+    addons: GIFT_ADDONS,
+  },
   {
     id: 'berry-cake',
     cat: 'cakes',
@@ -753,6 +887,10 @@ const PRODUCTS = [
     made: ['Oat sponge', 'Yoghurt cream', 'Hibiscus glaze', 'Strawberry', 'Blueberry'],
     goodFor: ['antioxidant'],
     cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'surprise', 'family', 'her'],
+    addons: GIFT_ADDONS,
+    ask: { label: 'Words on the cake (optional)', hint: 'Happy birthday Ada' },
     sparkler: [0.5, 0.13],
   },
   {
@@ -766,6 +904,10 @@ const PRODUCTS = [
     made: ['Coconut sponge', 'Coconut cream', 'Fresh mango', 'Mint'],
     goodFor: ['skin'],
     cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'surprise', 'family'],
+    addons: GIFT_ADDONS,
+    ask: { label: 'Words on the cake (optional)', hint: 'Happy birthday Ada' },
     sparkler: [0.62, 0.24],
   },
   {
@@ -779,6 +921,10 @@ const PRODUCTS = [
     made: ['Carrot', 'Dates', 'Wholewheat flour', 'Yoghurt cream', 'Orange'],
     goodFor: ['energy'],
     cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'family', 'christmas', 'him'],
+    addons: GIFT_ADDONS,
+    ask: { label: 'Words on the cake (optional)', hint: 'Happy birthday Ada' },
     sparkler: [0.4, 0.17],
   },
   {
@@ -792,6 +938,10 @@ const PRODUCTS = [
     made: ['Dark cocoa', 'Beetroot', 'Dates', 'Raspberry'],
     goodFor: ['blood'],
     cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'valentine', 'anniversary', 'him'],
+    addons: GIFT_ADDONS,
+    ask: { label: 'Words on the cake (optional)', hint: 'Happy birthday Ada' },
     sparkler: [0.62, 0.3],
   },
   {
@@ -805,6 +955,10 @@ const PRODUCTS = [
     made: ['Mini strawberry cake', 'Hibiscus', 'Ginger Shot'],
     goodFor: ['energy'],
     cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'valentine', 'her'],
+    addons: GIFT_ADDONS,
+
     sparkler: [0.5, 0.2],
   },
   {
@@ -818,6 +972,10 @@ const PRODUCTS = [
     made: ['Oat sponge', 'Yoghurt cream', 'Fresh berries', 'Cocoa'],
     goodFor: ['energy'],
     cake: true,
+    range: 'gift',
+    occasions: ['birthday', 'corporate', 'family'],
+    addons: GIFT_ADDONS,
+
     sparkler: [0.63, 0.56],
   },
   {
@@ -825,12 +983,70 @@ const PRODUCTS = [
     cat: 'cakes',
     name: 'Wellness Gift Box',
     price: 50000,
-    pack: 'k_hamper',
     size: '3 juices, 2 shots and sea moss',
-    text: 'For someone who would rather have juice than sugar.',
+    text: 'Our best-loved juices, two shots and a jar of sea moss, in a gift box.',
     made: ['Restore', 'Sunrise', 'Hibiscus', 'Ginger Shot', 'Beetroot Shot', 'Plain Sea Moss'],
     goodFor: ['immunity', 'hydration'],
     cake: true,
+    range: 'gift',
+    occasions: ['family', 'christmas', 'anniversary', 'corporate'],
+    addons: GIFT_ADDONS,
+  },
+  /* EXAMPLES: these three luxury gifts and what they include are not confirmed yet. */
+  {
+    id: 'golden-morning',
+    cat: 'cakes',
+    name: 'The Golden Morning',
+    price: 500000,
+    size: 'Luxury surprise for two',
+    text: 'They wake up to music, flowers and a healthy breakfast made for two.',
+    made: [
+      'A healthy breakfast for two, served at home',
+      'Fresh flowers and balloons',
+      'A live saxophonist',
+      'A celebration cake',
+      'A juice a day for a month',
+    ],
+    goodFor: [],
+    range: 'luxury',
+    occasions: ['anniversary', 'valentine', 'birthday', 'surprise', 'her'],
+  },
+  {
+    id: 'big-surprise',
+    cat: 'cakes',
+    name: 'The Big Surprise',
+    price: 900000,
+    size: 'Luxury surprise party',
+    text: 'We set the room, you bring them in.',
+    made: [
+      'The room dressed with balloons and flowers',
+      'A fresh juice bar for 20 guests',
+      'A celebration cake and gift box',
+      'A live saxophonist',
+      'Photos of the moment',
+    ],
+    goodFor: [],
+    range: 'luxury',
+    occasions: ['surprise', 'birthday', 'him', 'her'],
+  },
+  {
+    id: 'grand-celebration',
+    cat: 'cakes',
+    name: 'The Grand Celebration',
+    price: 1500000,
+    size: 'Luxury celebration',
+    text: 'The full treatment, from the first song to the last toast.',
+    made: [
+      'A healthy dinner for ten, cooked and served',
+      'A fresh juice bar',
+      'Live music and full decoration',
+      'Photos and video',
+      'A luxury hamper',
+      'A juice a day for three months',
+    ],
+    goodFor: [],
+    range: 'luxury',
+    occasions: ['anniversary', 'birthday', 'corporate', 'christmas'],
   },
 
   /* ---------- Healthy Store ---------- */

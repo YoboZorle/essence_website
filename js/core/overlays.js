@@ -94,7 +94,7 @@ function openOffer() {
     'offer',
     'Healthy Gifts offer',
     `
-    <div class="offer-photo">${picture('p_berry-cake', { alt: 'Chocolate cake crowned with strawberries and blueberries' })}<canvas aria-hidden="true"></canvas></div>
+    <div class="offer-photo">${picture('p_juice-box', { shown: 'large', alt: 'Six bottles in a yellow gift box with a green bow' })}</div>
     <div class="offer-text">
       <p>Healthy Gifts</p>
       <h2>A healthy gift at their door in under ${SETTINGS.giftMinutes} minutes</h2>
@@ -105,7 +105,6 @@ function openOffer() {
       </div>
     </div>`,
   );
-  lightSparkler($('.offer-photo'), findProduct('berry-cake'));
 }
 
 /* ---------- search ---------- */

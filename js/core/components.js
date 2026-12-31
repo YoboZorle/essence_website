@@ -149,12 +149,12 @@ function stockTag(product) {
   return stock <= SETTINGS.lowStock ? `<em class="tag low">Only ${stock} left</em>` : '';
 }
 
-/* Gifts are personalised first, and sizes or herbs are chosen first. Everything else goes straight into the cart. */
+/* Gifts are personalised first, luxury gifts are planned with us, and sizes or herbs are chosen first. Everything else goes straight into the cart. */
 const quickBuy = (product) =>
   product.cake
     ? `<a class="plus" href="#personalise" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
-    : needsChoice(product)
-      ? `<a class="plus" href="#p-${product.id}" aria-label="Choose ${product.name}">${icon('arrow')}</a>`
+    : product.range === 'luxury' || needsChoice(product)
+      ? `<a class="plus" href="#p-${product.id}" aria-label="See ${product.name}">${icon('arrow')}</a>`
       : `<button class="plus" type="button" data-do="addToCart" data-arg="${product.id}" ${stockOf(product) ? '' : 'disabled'} aria-label="Add ${product.name} to cart">${icon('plus')}</button>`;
 
 /* Photo first; the product on its own slides up on hover */
@@ -208,6 +208,8 @@ function cartLine(line, editable = true) {
   const added = line.extras.map(findProduct).filter(Boolean);
   const extras = added.length ? `<small>Plus ${added.map(({ name }) => name).join(', ')}</small>` : '';
   const picked = findHerbs(product, line.herbs);
+  const addons = findAddons(product, line.addons).map(({ name }) => name);
+  const bonus = addons.length ? `<small>With ${addons.join(', ')}</small>` : '';
   const herbs = picked.length ? `<small>With ${picked.map(({ name }) => name).join(', ')}</small>` : '';
   const note = line.note ? `<small>Your note: ${escapeHTML(line.note)}</small>` : '';
   const kind = product.options ? findOption(product, line.option).name : product.size;
@@ -222,7 +224,7 @@ function cartLine(line, editable = true) {
     : `<small>Quantity ${line.qty}</small>`;
   return `
     <li class="line">${picture(photoOf(product), { shown: 'tiny' })}
-      <div><b>${product.name}</b><small>${kind}</small>${herbs}${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${edit}${quantity}</div>
+      <div><b>${product.name}</b><small>${kind}</small>${herbs}${note}${line.cake ? cakeDetails(line.cake) : ''}${bonus}${extras}${edit}${quantity}</div>
       <div class="line-end"><strong>${formatMoney(Cart.linePrice(line) * line.qty)}</strong>${
         editable
           ? `<button class="ico remove" type="button" data-do="removeFromCart" data-arg="${line.key}" aria-label="Delete ${product.name} from cart">${icon('trash')}</button>`

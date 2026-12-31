@@ -42,9 +42,6 @@ const FirstScreen = (() => {
   function dress() {
     fitHeroWords();
     main.querySelectorAll('[data-par]').forEach((element) => slideLayer(layerOf(element)));
-    const row = main.querySelector('#cakeRow');
-    const cake = row?.querySelector('.on');
-    if (cake) row.scrollLeft = cake.offsetLeft + cake.offsetWidth / 2 - row.clientWidth / 2;
   }
 
   /* The header, as this visitor left it */

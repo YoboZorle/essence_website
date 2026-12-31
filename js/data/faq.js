@@ -32,7 +32,7 @@ const FAQ = [
       {
         question: 'Where do you deliver?',
         home: true,
-        answer: `We deliver in ${CITIES.join(' and ')}. The site finds your area from your location, or you can choose it yourself. Every area and its fee is on the <a href="#locations">Stores page</a>.`,
+        answer: `We deliver in ${CITIES.join(' and ')}. The site finds your area from your location, or you can choose it yourself, and shows the fee at checkout.`,
       },
       {
         question: 'How do I track my order?',
@@ -90,7 +90,7 @@ const FAQ = [
       },
       {
         question: 'What do gifts cost?',
-        answer: `Cakes and wellness boxes start from ${formatMoney(SETTINGS.giftFrom)}. Delivery and sparklers are free.`,
+        answer: `Gifts start from ${formatMoney(SETTINGS.giftFrom)}. Delivery and sparklers are free. We plan luxury gifts and special orders with you on WhatsApp.`,
       },
       {
         question: 'Can I send a gift to someone else?',
