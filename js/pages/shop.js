@@ -159,9 +159,9 @@ const productList = (products) =>
     .join('');
 
 const productRow = (product) => `
-  <li class="${stockOf(product) || product.preorder ? '' : 'gone'}" data-peek="${photoOf(product)}" data-key="${product.id}" data-fly>
+  <li class="${stockOf(product) ? '' : 'gone'}" data-peek="${photoOf(product)}" data-key="${product.id}" data-fly>
     <a href="#p-${product.id}"><span class="thumb">${picture(photoOf(product))}</span><span class="row-name"><b>${product.name}</b><small>${product.made.length ? product.made.join(', ') : product.text}</small></span></a>
-    <span class="row-price">${stockOf(product) || product.preorder ? priceLabel(product) : 'Sold out'}</span>${quickBuy(product)}
+    <span class="row-price">${stockOf(product) ? priceLabel(product) : 'Sold out'}</span>${quickBuy(product)}
   </li>`;
 
 /* In list view, a photo of the product under the mouse follows the pointer */

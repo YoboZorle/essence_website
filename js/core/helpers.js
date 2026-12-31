@@ -52,12 +52,13 @@ function matchAttributes(have, want) {
 }
 
 /* ---------- what a product costs and whether it can be bought ---------- */
-const stockOf = (product) => (product.preorder ? 0 : (product.stock ?? Infinity));
+const stockOf = (product) => product.stock ?? Infinity;
 const findOption = (product, id) => product.options?.find((option) => option.id === id) || product.options?.[0];
+/* The herbs that were picked, as { id, name, price } */
+const findHerbs = (product, ids = []) => (product.herbs || []).filter((herb) => ids.includes(herb.id));
 /* True when the customer has to choose or answer something first, so one tap cannot add it */
-const needsChoice = (product) => Boolean(product.options || product.ask?.required);
+const needsChoice = (product) => Boolean(product.options || product.herbs || product.ask?.required);
 function priceLabel(product) {
-  if (product.preorder) return 'Pre-order';
   const from = product.options?.some((option) => option.price !== product.price);
   return `${from ? '<small>From</small> ' : ''}${formatMoney(product.price)}`;
 }

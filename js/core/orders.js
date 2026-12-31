@@ -23,9 +23,11 @@ const Orders = (() => {
     const product = findProduct(line.id);
     const kind = product.options ? findOption(product, line.option).name : product.size;
     const extras = line.extras.map(findProduct).filter(Boolean);
+    const herbs = findHerbs(product, line.herbs);
     const { cake } = line;
     return [
       `${line.qty} x ${product.name}${kind ? ` (${kind})` : ''}: ${formatMoney(Cart.linePrice(line) * line.qty)}`,
+      herbs.length && `Herbs: ${herbs.map(({ name }) => name).join(', ')}`,
       extras.length && `Plus ${extras.map(({ name }) => name).join(', ')}`,
       line.note && `Note: ${line.note}`,
       cake && (cake.when === 'later' ? `For ${cake.date} at ${cake.time}` : 'As soon as possible'),

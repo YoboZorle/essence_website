@@ -20,7 +20,8 @@ const FirstScreen = (() => {
   let shown = '';
   let pressed = null; // a button pressed before the script was ready
 
-  const wanted = () => ({ cakes: 'gifts' })[location.hash.slice(1)] || location.hash.slice(1) || 'home';
+  const wanted = () =>
+    ({ cakes: 'gifts', founder: 'story' })[location.hash.slice(1)] || location.hash.slice(1) || 'home';
 
   /* Called after each template, so the page shows as soon as its own part of the file has arrived */
   function show() {

@@ -30,12 +30,6 @@ Pages.gifts = {
   },
 };
 
-/* Where they are: choose, personalise, checkout */
-const giftSteps = (now) => `
-  <ol class="gift-steps" aria-label="Steps">${['Choose', 'Personalise', 'Checkout']
-    .map((name, i) => `<li ${i + 1 === now ? 'aria-current="step"' : ''}><span>${i + 1}</span>${name}</li>`)
-    .join('')}</ol>`;
-
 function drawPickedCake() {
   saveState();
   const product = findProduct(cake.id);
@@ -46,7 +40,7 @@ function drawPickedCake() {
 /* ---------- 3D row of cakes ---------- */
 const cakePicker = () => `
   <section class="cakes">
-    <div class="cakes-top">${giftSteps(1)}<h1>${risingWords('Healthy Gifts')}</h1>
+    <div class="cakes-top"><h1>${risingWords('Healthy Gifts')}</h1>
       <p>Healthy cakes and wellness boxes from ${formatMoney(SETTINGS.giftFrom)}. Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p></div>
     <div id="cakeRow" tabindex="0" role="group" aria-label="Choose a gift">
       ${CAKE_ORDER.map((id) => `<button type="button" class="cake-slide" data-do="pickCake" data-arg="${id}">${picture(`p_${id}`, { alt: findProduct(id).name, eager: true })}</button>`).join('')}
@@ -83,7 +77,7 @@ function startCakePicker(root) {
       slide.style.zIndex = 10 - Math.round(gap * 3);
       if (gap < nearest.gap) nearest = { gap, slide };
     });
-    if (nearest.slide.classList.contains('on')) return;
+    if (!nearest.slide || nearest.slide.classList.contains('on')) return;
     slides.forEach((slide) => slide.classList.toggle('on', slide === nearest.slide));
     cake.id = nearest.slide.dataset.arg;
     drawPickedCake();

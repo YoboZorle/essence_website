@@ -7,6 +7,17 @@ const WHY_BUY = [
 
 const CORE_VALUES = ['Love', 'Excellence', 'Compassion', 'Health First'];
 
+const FOUNDER_INTERVIEW =
+  'https://businessday.ng/health/article/green-essence-seeks-more-plant-based-cure-to-boost-healthy-living-marks-third-anniversary/';
+
+const PROGRAMME_STEPS = [
+  'One-to-one consultations',
+  'Lifestyle assessment',
+  'Nutrition guidance',
+  'Your own meal plan',
+  'A plan for changing habits',
+];
+
 /* Two photos side by side slide past each other as the page scrolls: one up, one down */
 const storyPhoto = (photo, alt, caption, n) => `
   <figure class="rv" style="--n:${n}"><div class="slides" data-par="${n ? 20 : -20}">
@@ -50,15 +61,35 @@ Pages.story = {
     </section>
     <div class="values-line"><div>${valuesLine(false)}${valuesLine(true)}</div></div>
 
-    <section class="band"><div class="wrap story-founder">
-      <a class="rv" href="#founder" tabindex="-1" aria-hidden="true">${picture('founder', { shown: 'large' })}</a>
+    <section class="band" id="founder"><div class="wrap story-founder">
+      <div class="rv">${picture('founder', { shown: 'large', alt: 'Chiamaka Oragwu Elujoba, founder of Green Essence, laughing with a hand on the chest' })}</div>
       <div class="rv"><h2>${risingWords('Meet our boss who started it')}</h2>
-        <p>Mrs Chiamaka Oragwu Elujoba left accounting to follow a calling. Many know her as The Wellness Healer.</p>
-        <a class="btn" href="#founder">Read about her ${icon('arrow')}</a></div>
+        <h3>Mrs Chiamaka Oragwu Elujoba</h3>
+        <p class="founder-role">Founder and CEO, widely known as The Wellness Healer</p>
+        <p>She spent nearly a decade in accounting before she followed her calling into health and wellness.</p>
+        <p>Since then she has worked with people facing many different health challenges. It has deepened her commitment to guidance that is personal, and to teaching people how to live well.</p>
+        <blockquote><p>“I decided to venture into this when I realised that a lot of people were sick.”</p>
+        <cite><a href="${FOUNDER_INTERVIEW}" target="_blank" rel="noopener">BusinessDay interview</a></cite></blockquote></div>
+    </div></section>
+    <section class="band programme"><div class="wrap founder-body">
+      <div class="rv"><h2>${risingWords('The Wellness Healing Programme')}</h2>
+        <p>Personal guidance to help you understand your health and build habits that last, alongside the care of your doctor.</p>
+        <button class="btn" type="button" data-do="askProgramme">Ask about the programme ${icon('arrow')}</button></div>
+      <ol class="rv">${PROGRAMME_STEPS.map((step) => `<li>${step}</li>`).join('')}</ol>
     </div></section>`,
 
   start(root) {
     $$('.rail', root).forEach(Motion.rail);
     Reels.start(root);
   },
+};
+
+/* Opens the contact page with the subject already chosen */
+Actions.askProgramme = () => {
+  Object.assign(state.form, {
+    contactTopic: 'Wellness Healing Programme',
+    contactMessage: 'I would like to know more about the Wellness Healing Programme.\n',
+  });
+  saveState();
+  openPage('contact');
 };

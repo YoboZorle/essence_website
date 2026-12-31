@@ -329,10 +329,17 @@
   position: static;
   background: var(--lime);
 }
+.tag.low,
+.price .tag.low {
+  background: var(--wait);
+}
 .tag.out,
 .price .tag.out {
-  background: var(--leaf);
-  color: #fff;
+  background: var(--stop);
+  color: var(--error);
+}
+.free {
+  color: var(--good);
 }
 .gone .photo,
 .gone .thumb img {

@@ -19,11 +19,7 @@ const PAGE_INFO = {
   personalise: ['Personalise your gift | Green Essence', 'Write the card and choose when your healthy gift arrives.'],
   story: [
     'Our story | Green Essence Healthy Lifestyle, Nigeria',
-    `Green Essence began in Lagos in ${SETTINGS.since}. Read our story, vision, mission and values.`,
-  ],
-  founder: [
-    'Mrs Chiamaka Oragwu Elujoba, founder and CEO | Green Essence',
-    'Meet Mrs Chiamaka Oragwu Elujoba, founder and CEO of Green Essence Healthy Lifestyle, widely known as The Wellness Healer.',
+    `Green Essence began in Lagos in ${SETTINGS.since}. Read our story and values, and meet our founder and CEO, Mrs Chiamaka Oragwu Elujoba.`,
   ],
   locations: [
     'Our store in Lekki, Lagos | Green Essence',

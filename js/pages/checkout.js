@@ -119,7 +119,7 @@ function drawTotals() {
   keepAndFill($('#orderLines'), state.cart.map((line) => cartLine(line)).join(''));
   $('#orderTotals').innerHTML = `
     <p><span>Subtotal</span><b>${formatMoney(Cart.subtotal())}</b></p>
-    <p><span>${pickup ? 'Pickup' : 'Delivery'}</span><b>${fee === null ? 'Choose an area' : fee ? formatMoney(fee) : 'Free'}</b></p>
+    <p><span>${pickup ? 'Pickup' : 'Delivery'}</span><b class="${fee === 0 ? 'free' : ''}">${fee === null ? 'Choose an area' : fee ? formatMoney(fee) : 'Free'}</b></p>
     <p class="tot"><span>Total</span><b>${total}</b></p>`;
   $('#placeOrder').textContent = 'Order on WhatsApp';
 }

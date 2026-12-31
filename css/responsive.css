@@ -94,9 +94,6 @@
     width: 20px;
     height: 20px;
   }
-  .founder {
-    margin-top: 64px;
-  }
   .need-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -145,7 +142,6 @@
   .product,
   .list-group,
   .build-grid,
-  .founder,
   .founder-body,
   .checkout {
     grid-template-columns: minmax(0, 1fr);
@@ -550,15 +546,6 @@
   }
   .store-list {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .founder {
-    min-height: 0;
-  }
-  .founder-photo {
-    min-height: 50svh;
-  }
-  .founder-text {
-    padding-top: 44px;
   }
   .zone {
     grid-template-columns: minmax(0, 1fr);
@@ -1078,9 +1065,6 @@
 @media (max-width: 820px) and (max-height: 740px) and (orientation: portrait) {
   .cakes {
     padding: 74px 0 18px;
-  }
-  .cakes-top .gift-steps {
-    margin-bottom: 6px;
   }
   .cakes-top p {
     margin-top: 6px;

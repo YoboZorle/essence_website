@@ -29,6 +29,10 @@
   --ink: #10291b;
   --soft: #51665a;
   --line: #d9e3d3;
+  /* What a colour says: green is good, --wait needs attention, --stop is closed or sold out */
+  --good: #1f7332;
+  --wait: #ffdc85;
+  --stop: #fde3de;
   --error: #b3261e;
   --c: #fff;
   --i: var(--leaf);

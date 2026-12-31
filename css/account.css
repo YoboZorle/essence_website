@@ -270,12 +270,13 @@
   font: 700 15px/1 var(--body);
   border-radius: 99px;
   padding: 9px 13px;
-  background: var(--pale);
-  color: var(--leaf);
+  background: #e9ebe7;
+  color: var(--soft);
   white-space: nowrap;
 }
 .status.active {
   background: var(--lime);
+  color: var(--leaf);
 }
 .order-body {
   padding: 6px clamp(16px, 2.6vw, 32px) 28px;

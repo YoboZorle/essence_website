@@ -3,21 +3,25 @@
    options: choices with their own price, such as sizes. price is then the lowest of them.
    benefits: what it is good for, from the menu, without its claims about illnesses: NAFDAC does not allow those for food.
    ask: a question the customer answers before adding it. required: true means it cannot be skipped.
-   preorder: true shows "Pre-order" instead of a price, and it cannot be added to the cart.
+   herbs: what can be added to it, as many as MAX_HERBS, each with its own price on top.
    stock: leave it out while it is not being counted. 0 shows as sold out, 6 or fewer shows as low.
    sparkler: where a sparkler stands on the cake photo, as fractions of its width and height. */
 const JUICE_SIZE = '500ml bottle';
 const SHOT_TEXT = 'A concentrate of roots, spices and herbs, extracted for a more intense result.';
 
-const herbChoices = (plainName, prices) =>
-  prices.map((price, herbs) => ({
-    id: `herbs-${herbs}`,
-    name: herbs ? `With ${herbs} herb${herbs > 1 ? 's' : ''}` : plainName,
-    price,
-  }));
-const PLAIN_MOSS = herbChoices('Plain', [35000, 37000, 39000, 41000, 43000]);
-const FLAVOURED_MOSS = herbChoices('No herbs', [38500, 42500, 44000, 46500, 48000]);
-const ASK_HERBS = { label: 'Which herbs would you like?', hint: 'Name them, or leave the choice to us' };
+/* Herbs a customer can add to sea moss, each with its own price. The menu gives a price per number of herbs and names none:
+   these are herbs from our other products, at the menu's price for one herb in plain sea moss and in a plain shot. */
+const MAX_HERBS = 4;
+const herbsAt = (price) => [
+  { id: 'ginger', name: 'Ginger', price },
+  { id: 'turmeric', name: 'Turmeric', price },
+  { id: 'moringa', name: 'Moringa', price },
+  { id: 'hibiscus', name: 'Hibiscus', price },
+  { id: 'clove', name: 'Clove', price },
+  { id: 'cinnamon', name: 'Cinnamon', price },
+];
+const MOSS_HERBS = herbsAt(2000);
+const SHOT_HERBS = herbsAt(200);
 
 const PRODUCTS = [
   /* ---------- cold pressed juices ---------- */
@@ -517,8 +521,7 @@ const PRODUCTS = [
     cat: 'seamoss',
     name: 'Plain Sea Moss',
     price: 35000,
-    options: PLAIN_MOSS,
-    ask: { ...ASK_HERBS, unless: 'herbs-0' },
+    herbs: MOSS_HERBS,
     pack: 'r_sea-moss',
     size: 'Sea moss gel, plain or with herbs',
     text: 'Sea moss gel with nothing in the way. Stir a spoon into smoothies, tea or porridge.',
@@ -538,8 +541,7 @@ const PRODUCTS = [
     cat: 'seamoss',
     name: 'Soursop Sea Moss',
     price: 38500,
-    options: FLAVOURED_MOSS,
-    ask: { ...ASK_HERBS, unless: 'herbs-0' },
+    herbs: MOSS_HERBS,
     pack: 'r_sea-moss-soursop',
     size: 'Flavoured sea moss gel',
     text: 'Sea moss gel with creamy soursop.',
@@ -558,8 +560,7 @@ const PRODUCTS = [
     cat: 'seamoss',
     name: 'Dates Sea Moss',
     price: 38500,
-    options: FLAVOURED_MOSS,
-    ask: { ...ASK_HERBS, unless: 'herbs-0' },
+    herbs: MOSS_HERBS,
     pack: 'r_sea-moss-dates',
     size: 'Flavoured sea moss gel',
     text: 'Sea moss gel with the caramel sweetness of dates.',
@@ -578,8 +579,7 @@ const PRODUCTS = [
     cat: 'seamoss',
     name: 'Strawberry Sea Moss',
     price: 38500,
-    options: FLAVOURED_MOSS,
-    ask: { ...ASK_HERBS, unless: 'herbs-0' },
+    herbs: MOSS_HERBS,
     pack: 'r_sea-moss-strawberry',
     size: 'Flavoured sea moss gel',
     text: 'Sea moss gel with strawberry. A gentle one to begin with.',
@@ -599,21 +599,12 @@ const PRODUCTS = [
     name: 'Sea Moss Shot',
     price: 2500,
     options: [
-      ...herbChoices('Plain', [2500, 2700, 2900, 3100, 3300]).map((choice) => ({
-        ...choice,
-        name: choice.name.replace('With', 'Plain with'),
-      })),
-      ...herbChoices('Flavoured', [2800, 2900, 3100, 3300, 3500]).map((choice) => ({
-        ...choice,
-        id: `flavoured-${choice.id}`,
-        name: choice.name.replace('With', 'Flavoured with'),
-      })),
+      { id: 'plain', name: 'Plain', price: 2500 },
+      { id: 'soursop', name: 'Soursop', price: 2800 },
+      { id: 'dates', name: 'Dates', price: 2800 },
+      { id: 'strawberry', name: 'Strawberry', price: 2800 },
     ],
-    ask: {
-      label: 'Which flavour or herbs would you like?',
-      hint: 'Name them, or leave the choice to us',
-      unless: 'herbs-0',
-    },
+    herbs: SHOT_HERBS,
     size: 'Sea moss shot',
     text: 'Sea moss in a small bottle, plain or flavoured, with herbs if you like.',
     made: ['Sea moss', 'Flavour and herbs, if you choose them'],
@@ -700,7 +691,10 @@ const PRODUCTS = [
     cat: 'spices',
     name: 'Electrify',
     price: 4500,
-    preorder: true, // the menu says: pre-order only, not available right now, prices not confirmed
+    options: [
+      { id: '250ml', name: '250ml', price: 4500 },
+      { id: '500ml', name: '500ml', price: 8500 },
+    ],
     pack: 'r_electrify',
     size: '250ml or 500ml jar',
     text: 'Four peppers, for people who like it hot. Natural, with no MSG.',

@@ -144,23 +144,22 @@ const driftingFruit = (name, { x, y, size, scroll, spin = 40, mouse = 40 }) => `
   <span class="drift" aria-hidden="true" data-par="${scroll}" data-spin="${spin}" data-depth="${mouse}" style="left:${x}%;top:${y}%;width:${size}">${picture(name)}</span>`;
 
 function stockTag(product) {
-  if (product.preorder) return '<em class="tag">Pre-order</em>';
   const stock = stockOf(product);
   if (!stock) return '<em class="tag out">Sold out</em>';
-  return stock <= SETTINGS.lowStock ? `<em class="tag">Only ${stock} left</em>` : '';
+  return stock <= SETTINGS.lowStock ? `<em class="tag low">Only ${stock} left</em>` : '';
 }
 
 /* Gifts are personalised first, and sizes or herbs are chosen first. Everything else goes straight into the cart. */
 const quickBuy = (product) =>
   product.cake
     ? `<a class="plus" href="#personalise" data-do="startCake" data-arg="${product.id}" aria-label="Personalise ${product.name}">${icon('arrow')}</a>`
-    : needsChoice(product) || product.preorder
-      ? `<a class="plus" href="#p-${product.id}" aria-label="${product.preorder ? 'See' : 'Choose'} ${product.name}">${icon('arrow')}</a>`
+    : needsChoice(product)
+      ? `<a class="plus" href="#p-${product.id}" aria-label="Choose ${product.name}">${icon('arrow')}</a>`
       : `<button class="plus" type="button" data-do="addToCart" data-arg="${product.id}" ${stockOf(product) ? '' : 'disabled'} aria-label="Add ${product.name} to cart">${icon('plus')}</button>`;
 
 /* Photo first; the product on its own slides up on hover */
 const productCard = (product) => `
-  <article class="card ${stockOf(product) || product.preorder ? '' : 'gone'}" data-key="${product.id}" data-fly>
+  <article class="card ${stockOf(product) ? '' : 'gone'}" data-key="${product.id}" data-fly>
     <a class="pic" href="#p-${product.id}" data-tilt aria-label="${product.name}">
       ${stockTag(product)}${picture(photoOf(product), { alt: product.name, className: 'photo' })}
       ${product.pack ? `<span class="pack tone-${findCategory(product.cat).tone}" aria-hidden="true">${picture(product.pack)}</span>` : ''}
@@ -208,6 +207,8 @@ function cartLine(line, editable = true) {
   const product = findProduct(line.id);
   const added = line.extras.map(findProduct).filter(Boolean);
   const extras = added.length ? `<small>Plus ${added.map(({ name }) => name).join(', ')}</small>` : '';
+  const picked = findHerbs(product, line.herbs);
+  const herbs = picked.length ? `<small>With ${picked.map(({ name }) => name).join(', ')}</small>` : '';
   const note = line.note ? `<small>Your note: ${escapeHTML(line.note)}</small>` : '';
   const kind = product.options ? findOption(product, line.option).name : product.size;
   const edit =
@@ -221,7 +222,7 @@ function cartLine(line, editable = true) {
     : `<small>Quantity ${line.qty}</small>`;
   return `
     <li class="line">${picture(photoOf(product), { shown: 'tiny' })}
-      <div><b>${product.name}</b><small>${kind}</small>${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${edit}${quantity}</div>
+      <div><b>${product.name}</b><small>${kind}</small>${herbs}${note}${line.cake ? cakeDetails(line.cake) : ''}${extras}${edit}${quantity}</div>
       <div class="line-end"><strong>${formatMoney(Cart.linePrice(line) * line.qty)}</strong>${
         editable
           ? `<button class="ico remove" type="button" data-do="removeFromCart" data-arg="${line.key}" aria-label="Delete ${product.name} from cart">${icon('trash')}</button>`

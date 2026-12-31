@@ -165,10 +165,22 @@
   object-position: 42% 0;
   border-radius: var(--r);
 }
+.story-founder h3 {
+  margin-top: 24px;
+  font-size: clamp(22px, 2vw, 30px);
+}
 .story-founder p {
-  font-size: clamp(18px, 1.5vw, 22px);
-  margin-block: 20px 28px;
-  max-width: 26em;
+  font-size: clamp(18px, 1.4vw, 21px);
+  margin-top: 16px;
+  max-width: 30em;
+}
+.story-founder .founder-role {
+  margin-top: 6px;
+  font-weight: 650;
+  color: var(--soft);
+}
+.story-founder blockquote p {
+  font-size: clamp(21px, 1.9vw, 28px);
 }
 
 @media (max-width: 1000px) {

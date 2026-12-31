@@ -40,7 +40,7 @@ const orderCard = (order, { open = false } = {}) => {
         <p class="order-place">${icon('pin')}<span>${escapeHTML(orderPlace(order))}</span></p>
         <ul class="lines">${lines.map((line) => cartLine(line, false)).join('')}</ul>
         <div class="order-totals">
-          <p><span>${order.mode === 'pickup' ? 'Pickup' : 'Delivery'}</span><b>${order.fee ? formatMoney(order.fee) : 'Free'}</b></p>
+          <p><span>${order.mode === 'pickup' ? 'Pickup' : 'Delivery'}</span><b class="${order.fee ? '' : 'free'}">${order.fee ? formatMoney(order.fee) : 'Free'}</b></p>
           <p class="tot"><span>Total</span><b>${formatMoney(order.total)}</b></p>
         </div>
         <div class="row">
@@ -91,8 +91,15 @@ Object.assign(Actions, {
   /* Puts back everything that is still in stock, at today's price */
   orderAgain(number) {
     const lines = knownLines(Orders.get(number));
-    const added = lines.filter(({ id, qty, option, note, extras, cake }) =>
-      Cart.add(id, { qty, option, note, extras: extras.filter(findProduct), cake: cake && { ...cake, when: 'asap' } }),
+    const added = lines.filter(({ id, qty, option, note, herbs, extras, cake }) =>
+      Cart.add(id, {
+        qty,
+        option,
+        note,
+        herbs,
+        extras: extras.filter(findProduct),
+        cake: cake && { ...cake, when: 'asap' },
+      }),
     );
     drawCart();
     if (!added.length) return toast('Those are sold out today');

@@ -5,10 +5,16 @@ const CAKE_EXTRAS = ['restore', 'hibiscus', 'ginger-shot', 'strawberry-smoothie'
 const { open: OPENS, close: CLOSES } = STORES[0];
 const MESSAGE_LENGTH = 46;
 
+/* Where they are: choose, personalise, checkout */
+const giftSteps = `
+  <ol class="gift-steps" aria-label="Steps">${['Choose', 'Personalise', 'Checkout']
+    .map((name, i) => `<li ${i === 1 ? 'aria-current="step"' : ''}><span>${i + 1}</span>${name}</li>`)
+    .join('')}</ol>`;
+
 Pages.personalise = {
   html: () => `
   <section class="build"><div class="wrap">
-    <div class="build-top">${giftSteps(2)}<h1>Make it theirs</h1></div>
+    <div class="build-top">${giftSteps}<h1>Make it theirs</h1></div>
     <div class="build-grid">
       ${cakeForm()}
       <div class="summary">
@@ -102,7 +108,8 @@ function drawCake() {
   $('#cardFrom').textContent = cake.from ? `Love, ${cake.from}` : '';
   $('#messageLeft').textContent = `${MESSAGE_LENGTH - cake.message.length} characters left`;
   $('#cakeLines').innerHTML =
-    [product, ...cake.extras.map(findProduct)].map(row).join('') + '<p><span>Delivery</span><b>Free</b></p>';
+    [product, ...cake.extras.map(findProduct)].map(row).join('') +
+    '<p><span>Delivery</span><b class="free">Free</b></p>';
   $('#cakeTotal').textContent = formatMoney(product.price + Cart.extrasPrice(cake.extras));
   $('#cakeLater').hidden = cake.when !== 'later';
   $$('[data-do=cakeWhen]').forEach((button) => button.setAttribute('aria-pressed', button.dataset.arg === cake.when));

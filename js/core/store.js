@@ -17,7 +17,7 @@ const DEFAULT_CAKE = {
 };
 
 const state = {
-  cart: [], // { key, id, qty, option, note, extras, cake }
+  cart: [], // { key, id, qty, option, note, herbs, extras, cake }
   seen: [], // ids of the last products they opened, newest first
   need: '', // the last tab they chose under Shop by what you need
   area: '', // name of the delivery area
@@ -37,6 +37,7 @@ state.cart = state.cart
     ...line,
     option: findOption(findProduct(line.id), line.option)?.id || '',
     note: line.note || '',
+    herbs: findHerbs(findProduct(line.id), line.herbs).map(({ id }) => id),
     extras: (line.extras || []).filter(findProduct),
   }));
 state.cake.extras = state.cake.extras.filter(findProduct);
@@ -69,7 +70,8 @@ const Cart = {
   linePrice(line) {
     if (line.paid) return line.paid;
     const product = findProduct(line.id);
-    return (findOption(product, line.option)?.price ?? product.price) + Cart.extrasPrice(line.extras);
+    const herbs = findHerbs(product, line.herbs).reduce((sum, { price }) => sum + price, 0);
+    return (findOption(product, line.option)?.price ?? product.price) + herbs + Cart.extrasPrice(line.extras);
   },
 
   count: () => state.cart.reduce((sum, line) => sum + line.qty, 0),
@@ -87,13 +89,18 @@ const Cart = {
   hasRoomFor: (id, units) => Cart.unitsOf(id) + units <= stockOf(findProduct(id)),
 
   /* Returns false when there is not enough stock */
-  add(id, { qty = 1, option = '', note = '', extras = [], cake = null } = {}) {
+  add(id, { qty = 1, option = '', note = '', herbs = [], extras = [], cake = null } = {}) {
     if (!Cart.hasRoomFor(id, qty)) return false;
     option = findOption(findProduct(id), option)?.id || '';
-    const same =
-      !cake && state.cart.find((line) => line.id === id && line.option === option && line.note === note && !line.cake);
+    const alike = (line) =>
+      !line.cake &&
+      line.id === id &&
+      line.option === option &&
+      line.note === note &&
+      [...line.herbs].sort().join() === [...herbs].sort().join();
+    const same = !cake && state.cart.find(alike);
     if (same) same.qty += qty;
-    else state.cart.push({ key: `${Date.now()}-${state.cart.length}`, id, qty, option, note, extras, cake });
+    else state.cart.push({ key: `${Date.now()}-${state.cart.length}`, id, qty, option, note, herbs, extras, cake });
     saveState();
     return true;
   },
@@ -128,6 +135,7 @@ const searchText = (product) =>
     findCategory(product.cat).name,
     ...product.made,
     ...(product.options || []).map((option) => option.name),
+    ...(product.herbs || []).map((herb) => herb.name),
     ...product.goodFor.map((id) => findFunction(id).name),
     product.cake ? 'birthday gift cake celebration' : '',
   ]

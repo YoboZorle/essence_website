@@ -10,7 +10,6 @@ const PAGE_PATHS = {
   gifts: 'gifts',
   personalise: 'gifts/personalise',
   story: 'our-story',
-  founder: 'founder',
   locations: 'stores',
   contact: 'contact',
   faq: 'faq',
@@ -26,7 +25,7 @@ const CATEGORY_PATHS = {
   cakes: 'healthy-gifts',
   stores: 'healthy-store',
 };
-const MOVED = { cakes: 'gifts' }; // old names that still work
+const MOVED = { cakes: 'gifts', founder: 'story' }; // old names that still work
 
 const ROUTE_PATHS = new Map([
   ...Object.entries(PAGE_PATHS),

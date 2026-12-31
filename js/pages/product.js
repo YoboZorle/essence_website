@@ -1,5 +1,5 @@
-/* One product: photo, size or herbs, quantity, ingredients. */
-let choice = { id: '', qty: 1, option: '', note: '' };
+/* One product: photo, size, herbs, quantity, ingredients. */
+let choice = { id: '', qty: 1, option: '', note: '', herbs: [] };
 
 Pages.product = {
   header: 'solid',
@@ -16,8 +16,8 @@ Pages.product = {
           <nav class="crumb" aria-label="Breadcrumb"><a href="#shop" data-do="shopByCategory" data-arg="all">Shop</a> / <a href="#shop/${category.id}" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a></nav>
           <h1>${product.name}</h1>
           <p class="lead">${product.text}</p>
-          <p class="price"><b id="productPrice">${product.preorder ? 'Price to be confirmed' : formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>
-          ${product.cake ? cakeOrder(product) : product.preorder ? preOrder(product) : cartOrder(product)}
+          <p class="price"><b id="productPrice">${formatMoney(product.price)}</b><span id="productSize">${product.size}</span>${stockTag(product)}</p>
+          ${product.cake ? cakeOrder(product) : cartOrder(product)}
           ${product.made.length ? productFacts(product) : ''}
           ${product.benefits ? productBenefits(product) : ''}
           ${product.cat === 'cleanses' ? '<p class="mini">Speak to a doctor first if you are pregnant, breastfeeding, diabetic or on medication.</p>' : ''}
@@ -26,7 +26,7 @@ Pages.product = {
       <section class="band"><div class="wrap">${sectionHead('Goes well with')}${carousel(relatedTo(product).map(productCard).join(''), 'Related products')}</div></section>`;
   },
   start(root, id) {
-    choice = { id, qty: 1, option: findOption(findProduct(id))?.id || '', note: '' };
+    choice = { id, qty: 1, option: findOption(findProduct(id))?.id || '', note: '', herbs: [] };
     state.seen = [id, ...state.seen.filter((other) => other !== id)].slice(0, 4);
     saveState();
     const note = $('#productNote', root);
@@ -35,6 +35,7 @@ Pages.product = {
         choice.note = note.value;
         $('#noteError').textContent = '';
       };
+    if (findProduct(id).herbs) drawChoice();
     $$('.rail', root).forEach(Motion.rail);
   },
 };
@@ -57,15 +58,11 @@ const productBenefits = ({ benefits }) => `
     ${benefits.length > BENEFITS_SHOWN ? `<button class="txt" type="button" data-do="toggleBenefits" aria-expanded="false" aria-controls="benefits">See more</button>` : ''}
   </div>`;
 
-const preOrder = (product) => `
-  <a class="btn wide" href="#contact" data-do="askPreOrder" data-arg="${product.id}">Ask about a pre-order ${icon('arrow')}</a>
-  <p class="mini">${product.name} is not available right now. Tell us you want it and we will confirm the price and the date.</p>`;
-
 const cakeOrder = (product) => `
   <a class="btn wide" href="#personalise" data-do="startCake" data-arg="${product.id}">Personalise and send ${icon('arrow')}</a>
   <p class="mini">Free delivery and free sparklers, in under ${SETTINGS.giftMinutes} minutes.</p>`;
 
-/* Sizes, flows or herbs. The price sits on each one when they differ. */
+/* Sizes, flows or flavours. The price sits on each one when they differ. */
 const optionPicker = ({ options, price }) => {
   const differs = options.some((option) => option.price !== price);
   return `
@@ -78,15 +75,21 @@ const optionPicker = ({ options, price }) => {
     </div>`;
 };
 
-const noteField = ({ ask, options }) => `
-  <div class="ask" id="productAsk" ${ask.unless && ask.unless === options?.[0].id ? 'hidden' : ''}>
+/* Any number up to MAX_HERBS. Each adds its own price. */
+const herbPicker = ({ herbs }) => `
+  <div class="herbs" role="group" aria-labelledby="herbsTitle"><p id="herbsTitle"><b>Add herbs</b> <span id="herbsLeft"></span></p>
+    <div>${herbs.map(({ id, name, price }) => `<button type="button" data-do="toggleHerb" data-arg="${id}" aria-pressed="false">${icon('plus')}${icon('check')}<b>${name}</b><span>+${formatMoney(price)}</span></button>`).join('')}</div>
+  </div>`;
+
+const noteField = ({ ask }) => `
+  <div class="ask">
     <label for="productNote">${ask.label}</label>
     <input id="productNote" maxlength="80" autocomplete="off" placeholder="${ask.hint}">
     <p class="err" id="noteError" role="alert"></p>
   </div>`;
 
 const cartOrder = (product) => `
-  ${product.options ? optionPicker(product) : ''}${product.ask ? noteField(product) : ''}
+  ${product.options ? optionPicker(product) : ''}${product.herbs ? herbPicker(product) : ''}${product.ask ? noteField(product) : ''}
   <div class="row">
     <span class="qty"><button type="button" data-do="stepChoice" data-arg="-1" aria-label="One less">−</button><output id="productQty">1</output><button type="button" data-do="stepChoice" data-arg="1" aria-label="One more">+</button></span>
     <button class="btn grow" type="button" id="productAdd" data-do="addChoice" ${stockOf(product) ? '' : 'disabled'}>${stockOf(product) ? 'Add to cart' : 'Sold out today'}</button>
@@ -105,13 +108,19 @@ const relatedTo = (product) =>
 
 function drawChoice() {
   const product = findProduct(choice.id);
-  const option = findOption(product, choice.option);
   $('#productQty').textContent = choice.qty;
-  $('#productPrice').textContent = formatMoney((option?.price ?? product.price) * choice.qty);
+  $('#productPrice').textContent = formatMoney(Cart.linePrice({ ...choice, extras: [] }) * choice.qty);
   $$('[data-do=chooseOption]').forEach((button) =>
     button.setAttribute('aria-pressed', button.dataset.arg === choice.option),
   );
-  if (product.ask?.unless) $('#productAsk').hidden = choice.option === product.ask.unless;
+  if (!product.herbs) return;
+  const full = choice.herbs.length >= MAX_HERBS;
+  $('#herbsLeft').textContent = full ? `${MAX_HERBS} picked, the most we can add` : `Up to ${MAX_HERBS}, if you like`;
+  $$('[data-do=toggleHerb]').forEach((button) => {
+    const picked = choice.herbs.includes(button.dataset.arg);
+    button.setAttribute('aria-pressed', picked);
+    button.disabled = full && !picked;
+  });
 }
 
 Object.assign(Actions, {
@@ -125,6 +134,11 @@ Object.assign(Actions, {
     choice.option = id;
     drawChoice();
   },
+  toggleHerb(id) {
+    const { herbs } = choice;
+    choice.herbs = herbs.includes(id) ? herbs.filter((other) => other !== id) : [...herbs, id];
+    drawChoice();
+  },
   stepChoice(step) {
     const qty = Math.max(1, choice.qty + Number(step));
     if (qty > choice.qty && !Cart.hasRoomFor(choice.id, qty)) {
@@ -136,7 +150,7 @@ Object.assign(Actions, {
   addChoice() {
     const product = findProduct(choice.id);
     const { ask } = product;
-    const note = ask && choice.option !== ask.unless ? choice.note.trim() : '';
+    const note = ask ? choice.note.trim() : '';
     if (ask?.required && !note) {
       $('#noteError').textContent = 'Tell us which fruits you would like first.';
       return $('#productNote').focus();
@@ -145,10 +159,5 @@ Object.assign(Actions, {
     celebrateAdd(product, $('.product-photo img'));
     choice.qty = 1;
     drawChoice();
-  },
-  askPreOrder(id) {
-    const { name } = findProduct(id);
-    Object.assign(state.form, { contactTopic: 'An order', contactMessage: `I would like to pre-order ${name}.\n` });
-    saveState();
   },
 });

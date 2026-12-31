@@ -1,6 +1,6 @@
 # Green Essence website
 
-Version 29, 29 December 2026. Products, prices and product photos come from the Green Essence menu.
+Version 30, 31 December 2026. Products, prices and product photos come from the Green Essence menu.
 
 Plain HTML, CSS and JavaScript. Nothing to install or build to use it: open `index.html`, or upload the whole folder to any web host.
 Automatic location needs a secure address (`https://`), which every normal host provides. It cannot run inside the
@@ -36,9 +36,9 @@ Every WhatsApp button uses `whatsapp` in `js/data/settings.js`: digits only, wit
 
 Each video is Instagram's own player, framed so that only the video shows: Instagram's cover and play button. One click plays it in place. If Instagram ever moves its layout, adjust `--bar` in `css/reels.css`. The players load only when the row comes near the screen. A video plays only while its post is public and its owner allows embedding. To add one, put a line in `REELS`: `post` is the code in its Instagram link, and `cover` is a picture in `img`. The cover shows while the player loads. Where Instagram is not allowed, such as the claude.ai preview, the cover stays and opens the post on Instagram.
 
-## Sizes, herbs and pre-orders
+## Sizes and herbs
 
-In `js/data/products.js`, `options` lists sizes or herb choices with their own price. `ask` adds a question the customer answers, such as which fruits they want. `preorder: true` shows a product without letting anyone buy it: remove that line from Electrify, and add its `options`, once its prices are confirmed. Add `stock: 12` to a product to count it down.
+In `js/data/products.js`, `options` lists sizes or flavours with their own price. `herbs` lists what can be added to a product, each with its own price on top: change names and prices in `herbsAt`, `MOSS_HERBS` and `SHOT_HERBS`. `ask` adds a question the customer answers, such as which fruits they want. Add `stock: 12` to a product to count it down.
 
 ## Orders, messages and accounts
 
@@ -54,7 +54,7 @@ After adding or replacing any picture, run `python3 tools/small-pictures.py`. It
 
 ## Addresses
 
-Every page has its own address: `/shop`, `/shop/juices`, `/products/restore`, `/gifts`, `/our-story`, `/founder`, `/stores` and so on. They are listed in `js/core/addresses.js`. `/menu` opens the home page exactly at "Everything on the shelf". Old addresses such as `/#shop` still work.
+Every page has its own address: `/shop`, `/shop/juices`, `/products/restore`, `/gifts`, `/our-story`, `/stores` and so on. They are listed in `js/core/addresses.js`. `/menu` opens the home page exactly at "Everything on the shelf". Old addresses such as `/#shop` still work.
 
 The addresses need a host that serves `shop.html` at `/shop`. `vercel.json` sets this up on Vercel.
 

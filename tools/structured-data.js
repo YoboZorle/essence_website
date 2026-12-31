@@ -15,7 +15,7 @@ module.exports = function structuredData(route, address) {
     url: at(''),
     logo: at('icons/app-512.png'),
     foundingDate: String(SETTINGS.since),
-    founder: { '@type': 'Person', name: 'Chiamaka Oragwu Elujoba', jobTitle: 'Founder and CEO', url: link('founder') },
+    founder: { '@type': 'Person', name: 'Chiamaka Oragwu Elujoba', jobTitle: 'Founder and CEO', url: `${link('story')}#founder` },
     areaServed: CITIES.map((name) => ({ '@type': 'City', name })),
     contactPoint: {
       '@type': 'ContactPoint',
@@ -66,7 +66,7 @@ module.exports = function structuredData(route, address) {
       ...stores,
     );
   } else if (route === 'locations' || route === 'contact') facts.push(organization, ...stores);
-  else if (route === 'founder' || route === 'story') facts.push(organization);
+  else if (route === 'story') facts.push(organization);
   else if (route === 'faq') {
     facts.push({
       '@type': 'FAQPage',
@@ -112,7 +112,7 @@ module.exports = function structuredData(route, address) {
       url: link(route),
       category: category.name,
       brand: { '@type': 'Brand', name: 'Green Essence' },
-      ...(!product.preorder && !SAMPLE_PRICES.includes(product.cat) && { offers }),
+      ...(!SAMPLE_PRICES.includes(product.cat) && { offers }),
     });
   }
   return facts.length ? { '@context': 'https://schema.org', '@graph': facts } : null;

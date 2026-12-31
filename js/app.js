@@ -47,10 +47,14 @@ const Router = (() => {
     loadAhead(app);
   }
 
+  /* The founder used to have a page. Its old address opens her part of Our story. */
+  const atFounder = () => location.hash === '#founder';
+
   /* To the top of the page, or for the menu link to the shelf */
   function settle(behavior = 'instant') {
     Landing.stop();
     if (page.route === 'menu') Landing.start('.shelf-band .head-link');
+    else if (atFounder()) Landing.start('#founder');
     else scrollTo({ top: 0, behavior });
   }
 
@@ -113,12 +117,13 @@ const Router = (() => {
 
   /* The first page. An old address such as /#shop becomes /shop. */
   function begin() {
-    if (HOSTED && knownRoute(location.hash.slice(1))) history.replaceState(null, '', linkTo(routeOf(location)));
+    if (HOSTED && !atFounder() && knownRoute(location.hash.slice(1)))
+      history.replaceState(null, '', linkTo(routeOf(location)));
     const { name, id } = read();
     Pages[name].arrive?.(id);
     render({ first: true });
-    if (page.route !== 'menu') return;
-    if (HOSTED) Landing.settle();
+    if (page.route !== 'menu' && !atFounder()) return;
+    if (HOSTED && page.route === 'menu') Landing.settle();
     else settle();
   }
 
@@ -270,7 +275,7 @@ keepAndFill(
       <div><p class="foot-line">Something fresh, whenever you are ready.</p><a class="btn alt" href="#shop">Start an order ${icon('arrow')}</a>${socialLinks()}</div>
       <nav aria-label="Shop links"><b>Shop</b>${CATEGORIES.map((category) => `<a href="#shop/${category.id}" data-do="shopByCategory" data-arg="${category.id}">${category.name}</a>`).join('')}</nav>
       <nav aria-label="Company links"><b>Green Essence</b>
-        <a href="#account">My account</a><a href="#track">Track an order</a><a href="#faq">FAQ</a><a href="#story">Our story</a><a href="#founder">Founder</a><a href="#locations">Stores</a><a href="#contact">Contact</a><a href="#credits">Photo credits</a></nav>
+        <a href="#account">My account</a><a href="#track">Track an order</a><a href="#faq">FAQ</a><a href="#story">Our story</a><a href="#locations">Stores</a><a href="#contact">Contact</a><a href="#credits">Photo credits</a></nav>
     </div>
   </div>
   <svg class="foot-word" viewBox="0 0 1000 170" aria-hidden="true">
